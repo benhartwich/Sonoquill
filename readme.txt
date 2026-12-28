@@ -4,7 +4,7 @@ Tags: podcast, text to speech, voice clone, podlove, auphonic
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,11 @@ Used to master the assembled episode and, without ffmpeg, to add opener, bridges
 Terms: https://auphonic.com/terms_of_service — Privacy: https://auphonic.com/privacy
 
 == Changelog ==
+
+= 0.7.0 =
+* One click for corrections: the button "Accept suggestion" puts the suggested sentence into the script and saves right away. Unsaved edits and ticks are kept.
+* The fact check now suggests a corrected sentence too, not only the source check. Numbers in its suggestions are still checked against your source.
+* A severe finding of the fact check is settled once the sentence concerned has been changed.
 
 = 0.6.0 =
 * New, opt-in: source check on the web. The number check and the fact check compare the script with your source, so an error in the source itself went unnoticed. A model now looks up lasting facts (quantities, years, names) and shows contradictions with a link and a suggested wording. You accept the suggestion or keep the text; nothing is changed on its own. Setting "Source check on the web", or per episode in the tab "Speech script". Own prompt "sourcecheck". Uses the model for web research and Anthropic's web search (about one US cent per search plus tokens; web search must be enabled in the Claude Console).

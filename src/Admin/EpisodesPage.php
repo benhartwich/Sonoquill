@@ -6,7 +6,9 @@ namespace Sonoquill\Admin;
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only navigation parameters of admin screens.
 
 use Sonoquill\Numbers\DiffResult;
+use Sonoquill\Pipeline\FactCheck;
 use Sonoquill\Pipeline\SourceCheck;
+use Sonoquill\Pipeline\Suggestions;
 use Sonoquill\Db\EpisodeRepository;
 use Sonoquill\Db\EpisodeStatus;
 use Sonoquill\Admin\DictionaryController;
@@ -259,6 +261,9 @@ final class EpisodesPage
         self::panel('skript', static function () use ($id, $episode): void {
             $status = (string) $episode['status'];
             self::renderPipelineActions($id, $status, (string) ($episode['script_text'] ?? ''));
+            // Pressing Enter in a checkbox uses the first submit button of the form.
+            // That must be plain saving, never "Accept suggestion".
+            echo '<button type="submit" form="aaspf-script-form" hidden tabindex="-1"></button>';
             self::renderGate($episode);
             self::renderSourceCheck($episode);
             self::renderFactCheck($episode);
@@ -944,6 +949,24 @@ final class EpisodesPage
     }
 
     /**
+     * Puts one suggestion into the text and saves. The button belongs to the
+     * script form, so edits that are not saved yet go along with it.
+     *
+     * @param array<string,mixed> $finding
+     */
+    private static function renderAcceptButton(array $finding, string $key, string $script): void
+    {
+        if (!Suggestions::applies($finding, $script)) {
+            return;
+        }
+
+        echo '<p><button type="submit" form="aaspf-script-form" name="uebernehmen[]" value="' . esc_attr($key) . '" class="button button-primary" aria-label="'
+            /* translators: %s: suggested sentence */
+            . esc_attr(sprintf(__('Accept suggestion: %s', 'sonoquill'), (string) $finding['vorschlag'])) . '">'
+            . esc_html__('Accept suggestion', 'sonoquill') . '</button></p>';
+    }
+
+    /**
      * The confirmations belong to the form further down, below the whole
      * script. A second button right next to them saves the way there.
      */
@@ -992,7 +1015,7 @@ final class EpisodesPage
         if ($findings !== []) {
             $acknowledged = EpisodeRepository::decodeList($episode['diff_acknowledged'] ?? null);
 
-            echo '<p class="description">' . esc_html__('External sources contradict these statements. Open the link and decide: accept the suggestion, or keep the text. The choice applies when you save the script.', 'sonoquill') . '</p>';
+            echo '<p class="description">' . esc_html__('External sources contradict these statements. Open the link and decide: accept the suggestion with one click, or keep the text. Accepting saves the script right away.', 'sonoquill') . '</p>';
             echo '<div class="aaspf-tabelle-rollbar"><table class="widefat striped"><thead><tr>';
             foreach ([
                 __('In the speech script', 'sonoquill'),
@@ -1021,10 +1044,7 @@ final class EpisodesPage
                 if (!SourceCheck::isOpenIn($finding, $script)) {
                     echo '<span class="aaspf-status aaspf-status-ok">' . esc_html__('changed in the text', 'sonoquill') . '</span>';
                 } else {
-                    if (($finding['vorschlag'] ?? '') !== '') {
-                        echo '<p><label><input type="checkbox" form="aaspf-script-form" name="uebernehmen[]" value="' . esc_attr($key) . '"> '
-                            . esc_html__('accept suggestion', 'sonoquill') . '</label></p>';
-                    }
+                    self::renderAcceptButton($finding, $key, $script);
                     if ($serious) {
                         echo '<p><label><input type="checkbox" form="aaspf-script-form" name="acknowledged[]" value="' . esc_attr($key) . '"'
                             . checked(in_array($key, $acknowledged, true), true, false) . '> '
@@ -1055,7 +1075,9 @@ final class EpisodesPage
      */
     private static function renderFactCheck(array $episode): void
     {
-        $findings = EpisodeRepository::decodeList($episode['factcheck_json'] ?? null);
+        $findings = FactCheck::findings($episode);
+        $script = (string) ($episode['script_text'] ?? '');
+        $running = (string) $episode['status'] === EpisodeStatus::REDIGAT_RUNNING;
         if (trim((string) ($episode['script_text'] ?? '')) === '') {
             return;
         }
@@ -1078,22 +1100,23 @@ final class EpisodesPage
 
         $acknowledged = EpisodeRepository::decodeList($episode['diff_acknowledged'] ?? null);
 
-        echo '<table class="widefat striped"><thead><tr>';
+        echo '<div class="aaspf-tabelle-rollbar"><table class="widefat striped"><thead><tr>';
         foreach ([
             __('Severity', 'sonoquill'),
             __('Type', 'sonoquill'),
             __('In the source', 'sonoquill'),
             __('In the speech script', 'sonoquill'),
-            __('acknowledged', 'sonoquill'),
+            __('Suggestion', 'sonoquill'),
+            __('Decision', 'sonoquill'),
         ] as $head) {
             echo '<th scope="col">' . esc_html($head) . '</th>';
         }
         echo '</tr></thead><tbody>';
 
-        foreach ($findings as $index => $finding) {
+        foreach ($findings as $finding) {
             $severity = (string) ($finding['schwere'] ?? '');
             $blocking = $severity === 'hoch';
-            $key = 'fakt:' . $index;
+            $key = (string) $finding['key'];
 
             $class = match ($severity) {
                 'hoch'   => 'aaspf-status-fail',
@@ -1110,18 +1133,28 @@ final class EpisodesPage
                 echo '<p class="description">' . esc_html((string) $finding['begruendung']) . '</p>';
             }
             echo '</td>';
+            echo '<td>' . esc_html((string) ($finding['vorschlag'] ?? '') !== '' ? (string) $finding['vorschlag'] : '—') . '</td>';
             echo '<td>';
-            if ($blocking) {
-                echo '<input type="checkbox" form="aaspf-script-form" name="acknowledged[]" value="' . esc_attr($key) . '"'
-                    . checked(in_array($key, $acknowledged, true), true, false) . '>';
-            } else {
-                echo '<span class="aaspf-segment-meta">' . esc_html__('not needed', 'sonoquill') . '</span>';
+            if (FactCheck::isSettledIn($finding, $script)) {
+                echo '<span class="aaspf-status aaspf-status-ok">' . esc_html__('changed in the text', 'sonoquill') . '</span>';
+            } elseif (!$running) {
+                self::renderAcceptButton($finding, $key, $script);
+                if ($blocking) {
+                    echo '<p><label><input type="checkbox" form="aaspf-script-form" name="acknowledged[]" value="' . esc_attr($key) . '"'
+                        . checked(in_array($key, $acknowledged, true), true, false) . '> '
+                        . esc_html__('checked, keep the text', 'sonoquill') . '</label></p>';
+                } elseif (!Suggestions::applies($finding, $script)) {
+                    echo '<span class="aaspf-segment-meta">' . esc_html__('not needed', 'sonoquill') . '</span>';
+                }
             }
             echo '</td>';
             echo '</tr>';
         }
 
-        echo '</tbody></table>';
+        echo '</tbody></table></div>';
+        if ($findings !== [] && !$running) {
+            self::renderSaveShortcut();
+        }
     }
 
     /**

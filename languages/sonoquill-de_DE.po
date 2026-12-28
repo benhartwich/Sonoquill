@@ -56,7 +56,7 @@ msgstr "Start fehlgeschlagen — "
 #: src/Admin/AudioStream.php:55
 #: src/Admin/DictionaryController.php:44
 #: src/Admin/DictionaryController.php:63
-#: src/Admin/EpisodesPage.php:120
+#: src/Admin/EpisodesPage.php:122
 #: src/Admin/PatchController.php:37
 #: src/Health/AjaxController.php:30
 #: src/Jobs/AdminActions.php:26
@@ -130,20 +130,20 @@ msgid "The job was not accepted by Action Scheduler."
 msgstr "Action Scheduler hat den Job nicht angenommen."
 
 #. translators: 1: number of characters in the script, 2: comma-separated list of confirmed deviations or "none"
-#: src/Admin/EpisodeActions.php:218
+#: src/Admin/EpisodeActions.php:219
 #, php-format
 msgid "Script saved (%1$d characters). Confirmed deviations: %2$s."
 msgstr "Sprechskript gespeichert (%1$d Zeichen). Bestätigte Abweichungen: %2$s."
 
-#: src/Admin/EpisodeActions.php:220
+#: src/Admin/EpisodeActions.php:221
 msgid "none"
 msgstr "keine"
 
-#: src/Admin/EpisodeActions.php:241
+#: src/Admin/EpisodeActions.php:247
 msgid "Saved. There are still open deviations."
 msgstr "Gespeichert. Es stehen weiterhin Abweichungen offen."
 
-#: src/Admin/EpisodeActions.php:242
+#: src/Admin/EpisodeActions.php:248
 msgid "Saved. The check is clean."
 msgstr "Gespeichert. Die Prüfung ist sauber."
 
@@ -165,1128 +165,1127 @@ msgstr "Abgebrochen: "
 msgid "The text is approved, but the chain could not be triggered automatically: "
 msgstr "Der Text ist freigegeben, aber die Kette ließ sich nicht automatisch anstoßen: "
 
-#: src/Admin/EpisodeActions.php:264
+#: src/Admin/EpisodeActions.php:270
 msgid "The text is approved. Synthesis, montage and Auphonic now run on their own; when the Podlove draft is ready, an e-mail will be sent."
 msgstr "Der Text ist freigegeben. Synthese, Montage und Auphonic laufen jetzt von selbst; wenn der Podlove-Entwurf bereit ist, kommt eine Mail."
 
-#: src/Admin/EpisodeActions.php:265
+#: src/Admin/EpisodeActions.php:271
 msgid "The text is approved. Next up is the audio."
 msgstr "Der Text ist freigegeben. Weiter geht es mit dem Audio."
 
-#: src/Admin/EpisodeActions.php:276
+#: src/Admin/EpisodeActions.php:282
 msgid "The audio is only created after the text approval. That is the first of the two human gates."
 msgstr "Das Audio entsteht erst nach der Textfreigabe. Das ist das erste der beiden menschlichen Tore."
 
 #. translators: 1: total number of segments, 2: number of new segments, 3: number of unchanged segments, 4: number of removed segments
-#: src/Admin/EpisodeActions.php:289
+#: src/Admin/EpisodeActions.php:295
 #, php-format
 msgid "%1$d segments: %2$d new, %3$d kept unchanged, %4$d removed."
 msgstr "%1$d Segmente: %2$d neu, %3$d unverändert übernommen, %4$d entfernt."
 
 #. translators: 1: new segments, 2: kept segments
-#: src/Admin/EpisodeActions.php:300
+#: src/Admin/EpisodeActions.php:306
 #, php-format
 msgid "%1$d segments are being generated, %2$d stay unchanged. The synthesis runs in the background."
 msgstr "%1$d Segmente werden erzeugt, %2$d bleiben unverändert. Die Synthese läuft im Hintergrund."
 
-#: src/Admin/EpisodeActions.php:313
+#: src/Admin/EpisodeActions.php:319
 msgid "The montage is scheduled."
 msgstr "Die Montage ist eingeplant."
 
-#: src/Admin/EpisodeActions.php:326
-#: src/Admin/EpisodeActions.php:362
+#: src/Admin/EpisodeActions.php:332
+#: src/Admin/EpisodeActions.php:368
 msgid "This segment does not belong to this episode."
 msgstr "Dieses Segment gehört nicht zu dieser Folge."
 
-#: src/Admin/EpisodeActions.php:343
+#: src/Admin/EpisodeActions.php:349
 #: src/Segments/SegmentStatus.php:22
 msgid "flagged"
 msgstr "beanstandet"
 
-#: src/Admin/EpisodeActions.php:343
+#: src/Admin/EpisodeActions.php:349
 msgid "approved again"
 msgstr "wieder freigegeben"
 
-#: src/Admin/EpisodeActions.php:348
+#: src/Admin/EpisodeActions.php:354
 msgid "Segment flagged. Regenerate it or re-record it with your own voice."
 msgstr "Segment markiert. Neu erzeugen oder mit der eigenen Stimme nachsprechen."
 
-#: src/Admin/EpisodeActions.php:349
+#: src/Admin/EpisodeActions.php:355
 msgid "Flag withdrawn."
 msgstr "Beanstandung zurückgenommen."
 
 #. translators: %d: index of the segment
-#: src/Admin/EpisodeActions.php:378
+#: src/Admin/EpisodeActions.php:384
 #, php-format
 msgid "Segment %d is being regenerated with a new seed."
 msgstr "Segment %d wird mit neuem Seed neu erzeugt."
 
-#: src/Admin/EpisodeActions.php:379
+#: src/Admin/EpisodeActions.php:385
 msgid "The segment is being regenerated with a new seed."
 msgstr "Das Segment wird mit einem neuen Seed neu erzeugt."
 
-#: src/Admin/EpisodeActions.php:403
+#: src/Admin/EpisodeActions.php:409
 msgid "Production scheduled."
 msgstr "Produktion eingeplant."
 
-#: src/Admin/EpisodeActions.php:405
+#: src/Admin/EpisodeActions.php:411
 msgid "The episode is going to Auphonic. The callback then creates the Podlove draft."
 msgstr "Die Folge geht an Auphonic. Der Rückruf legt danach den Podlove-Entwurf an."
 
 #. translators: %s: formatted size of the freed storage
-#: src/Admin/EpisodeActions.php:426
+#: src/Admin/EpisodeActions.php:432
 #, php-format
 msgid "Segment audio files removed, %s freed. The finished episode and the transcript remain."
 msgstr "Segment-Audios entfernt, %s frei geworden. Die fertige Folge und das Transkript bleiben."
 
 #. translators: %s: freed storage
-#: src/Admin/EpisodeActions.php:432
+#: src/Admin/EpisodeActions.php:438
 #, php-format
 msgid "Segment audio files removed, %s freed."
 msgstr "Segment-Audios entfernt, %s frei geworden."
 
-#: src/Admin/EpisodeActions.php:465
+#: src/Admin/EpisodeActions.php:471
 msgid "There is no assembled version to listen to yet."
 msgstr "Es gibt noch keine montierte Fassung zum Anhören."
 
-#: src/Admin/EpisodeActions.php:473
+#: src/Admin/EpisodeActions.php:479
 msgid "The episode has not been to Auphonic yet. The mastered version is approved, not the raw montage."
 msgstr "Die Folge war noch nicht bei Auphonic. Freigegeben wird die gemasterte Fassung, nicht die Rohmontage."
 
 #. translators: %s: display name of the approving user
-#: src/Admin/EpisodeActions.php:484
+#: src/Admin/EpisodeActions.php:490
 #, php-format
 msgid "Audio approved by %s."
 msgstr "Audio freigegeben von %s."
 
-#: src/Admin/EpisodeActions.php:488
+#: src/Admin/EpisodeActions.php:494
 msgid "Audio approved. Publishing is done by hand in Podlove."
 msgstr "Audio freigegeben. Veröffentlicht wird von Hand in Podlove."
 
-#: src/Admin/EpisodeActions.php:499
+#: src/Admin/EpisodeActions.php:505
 msgid "Episode and its audio files deleted."
 msgstr "Folge samt Audiodateien gelöscht."
 
 #. translators: %s: name of the music slot (e.g. opener, outro)
-#: src/Admin/EpisodeActions.php:517
+#: src/Admin/EpisodeActions.php:523
 #, php-format
 msgid "%s removed"
 msgstr "%s entfernt"
 
 #. translators: %s: name of the music slot (e.g. opener, outro)
-#: src/Admin/EpisodeActions.php:533
+#: src/Admin/EpisodeActions.php:539
 #, php-format
 msgid "The file for “%s” is not readable audio."
 msgstr "Die Datei für „%s“ ist kein lesbares Audio."
 
-#: src/Admin/EpisodeActions.php:545
+#: src/Admin/EpisodeActions.php:551
 msgid "The file could not be stored."
 msgstr "Die Datei ließ sich nicht ablegen."
 
-#: src/Admin/EpisodeActions.php:553
+#: src/Admin/EpisodeActions.php:559
 msgid "No file arrived."
 msgstr "Es kam keine Datei an."
 
 #. translators: %s: comma-separated list of applied music changes
-#: src/Admin/EpisodeActions.php:555
+#: src/Admin/EpisodeActions.php:561
 #, php-format
 msgid "Applied: %s. Takes effect from the next montage."
 msgstr "Übernommen: %s. Wirkt ab der nächsten Montage."
 
 #. translators: %d: episode ID
-#: src/Admin/EpisodeActions.php:571
+#: src/Admin/EpisodeActions.php:577
 #, php-format
 msgid "Episode %d is hidden."
 msgstr "Folge %d ist ausgeblendet."
 
 #. translators: %d: episode ID
-#: src/Admin/EpisodeActions.php:573
+#: src/Admin/EpisodeActions.php:579
 #, php-format
 msgid "Episode %d is visible again."
 msgstr "Folge %d ist wieder sichtbar."
 
-#: src/Admin/EpisodeActions.php:594
+#: src/Admin/EpisodeActions.php:600
 msgid "The uploaded file is not valid."
 msgstr "Die hochgeladene Datei ist nicht gültig."
 
-#: src/Admin/EpisodeActions.php:599
+#: src/Admin/EpisodeActions.php:605
 msgid "Only DOCX files are read."
 msgstr "Es werden nur DOCX-Dateien gelesen."
 
-#: src/Admin/EpisodeActions.php:609
+#: src/Admin/EpisodeActions.php:615
 msgid "Neither a file nor pasted text."
 msgstr "Weder eine Datei noch eingefügter Text."
 
-#: src/Admin/EpisodeActions.php:621
+#: src/Admin/EpisodeActions.php:627
 msgid "You do not have the permissions for this."
 msgstr "Dafür fehlen dir die Rechte."
 
-#: src/Admin/EpisodeActions.php:632
+#: src/Admin/EpisodeActions.php:638
 msgid "This episode does not exist."
 msgstr "Diese Folge gibt es nicht."
 
-#: src/Admin/EpisodesPage.php:46
-#: src/Admin/EpisodesPage.php:47
+#: src/Admin/EpisodesPage.php:48
+#: src/Admin/EpisodesPage.php:49
 #: src/Settings/SettingsPage.php:95
 msgid "Sonoquill"
 msgstr "Sonoquill"
 
-#: src/Admin/EpisodesPage.php:58
+#: src/Admin/EpisodesPage.php:60
 #: src/Admin/Overview.php:29
 msgid "Sonoquill — Overview"
 msgstr "Sonoquill — Übersicht"
 
-#: src/Admin/EpisodesPage.php:59
-#: src/Admin/EpisodesPage.php:168
+#: src/Admin/EpisodesPage.php:61
+#: src/Admin/EpisodesPage.php:170
 msgid "Overview"
 msgstr "Übersicht"
 
 #. translators: between two numbers: "19 of 43"
-#: src/Admin/EpisodesPage.php:92
+#: src/Admin/EpisodesPage.php:94
 msgid "of"
 msgstr "von"
 
-#: src/Admin/EpisodesPage.php:103
-#: src/Admin/EpisodesPage.php:1666
+#: src/Admin/EpisodesPage.php:105
+#: src/Admin/EpisodesPage.php:1699
 msgid "Start recording"
 msgstr "Aufnahme starten"
 
-#: src/Admin/EpisodesPage.php:104
+#: src/Admin/EpisodesPage.php:106
 msgid "Stop recording"
 msgstr "Aufnahme beenden"
 
-#: src/Admin/EpisodesPage.php:105
+#: src/Admin/EpisodesPage.php:107
 msgid "Recording — read the whole sentence aloud."
 msgstr "Aufnahme läuft — lies den ganzen Satz vor."
 
-#: src/Admin/EpisodesPage.php:106
+#: src/Admin/EpisodesPage.php:108
 msgid "Recording done. Listen to it first, then apply it."
 msgstr "Aufnahme fertig. Erst anhören, dann übernehmen."
 
-#: src/Admin/EpisodesPage.php:107
+#: src/Admin/EpisodesPage.php:109
 msgid "Converting into your voice …"
 msgstr "Wird in deine Stimme umgewandelt …"
 
-#: src/Admin/EpisodesPage.php:108
+#: src/Admin/EpisodesPage.php:110
 msgid "This browser cannot record audio."
 msgstr "Dieser Browser kann nicht aufnehmen."
 
-#: src/Admin/EpisodesPage.php:109
+#: src/Admin/EpisodesPage.php:111
 msgid "No access to the microphone:"
 msgstr "Kein Zugriff auf das Mikrofon:"
 
-#: src/Admin/EpisodesPage.php:110
+#: src/Admin/EpisodesPage.php:112
 msgid "Creating rule …"
 msgstr "Regel wird angelegt …"
 
-#: src/Admin/EpisodesPage.php:111
+#: src/Admin/EpisodesPage.php:113
 msgid "The term or both pronunciation forms are missing. One of the two is enough."
 msgstr "Es fehlt der Begriff oder beide Ausspracheformen. Eine der beiden genügt."
 
-#: src/Admin/EpisodesPage.php:112
+#: src/Admin/EpisodesPage.php:114
 msgid "The request failed."
 msgstr "Das hat nicht geklappt."
 
-#: src/Admin/EpisodesPage.php:151
-#: src/Admin/EpisodesPage.php:776
+#: src/Admin/EpisodesPage.php:153
+#: src/Admin/EpisodesPage.php:781
 msgid "Something is stuck here."
 msgstr "Hier hängt etwas."
 
-#: src/Admin/EpisodesPage.php:169
+#: src/Admin/EpisodesPage.php:171
 #: src/Admin/Overview.php:31
 msgid "New episode"
 msgstr "Neue Folge"
 
-#: src/Admin/EpisodesPage.php:170
+#: src/Admin/EpisodesPage.php:172
 msgid "Where does the text come from? Once the fact script has been imported, the path is the same for every source: speech script, checks, your text approval, audio."
 msgstr "Woher kommt der Text? Ab dem eingelesenen Faktenskript ist der Weg für alle Quellen gleich: Sprechskript, Prüfungen, deine Textfreigabe, Audio."
 
-#: src/Admin/EpisodesPage.php:199
+#: src/Admin/EpisodesPage.php:201
 #: src/Admin/Overview.php:160
 msgid "All episodes"
 msgstr "Alle Folgen"
 
 #. translators: %s: creation date of the episode
-#: src/Admin/EpisodesPage.php:212
+#: src/Admin/EpisodesPage.php:214
 #, php-format
 msgid "created on %s"
 msgstr "angelegt am %s"
 
-#: src/Admin/EpisodesPage.php:214
+#: src/Admin/EpisodesPage.php:216
 msgid "continues automatically after approval"
 msgstr "läuft nach der Freigabe automatisch weiter"
 
-#: src/Admin/EpisodesPage.php:215
+#: src/Admin/EpisodesPage.php:217
 msgid "every step by hand"
 msgstr "jeder Schritt von Hand"
 
-#: src/Admin/EpisodesPage.php:223
-#: src/Admin/EpisodesPage.php:637
-#: src/Admin/EpisodesPage.php:644
+#: src/Admin/EpisodesPage.php:225
+#: src/Admin/EpisodesPage.php:642
+#: src/Admin/EpisodesPage.php:649
 msgid "Speech script"
 msgstr "Sprechskript"
 
-#: src/Admin/EpisodesPage.php:227
+#: src/Admin/EpisodesPage.php:229
 msgid "Publishing"
 msgstr "Veröffentlichung"
 
-#: src/Admin/EpisodesPage.php:228
+#: src/Admin/EpisodesPage.php:230
 #: src/Admin/Workflow.php:68
 msgid "Audio"
 msgstr "Audio"
 
-#: src/Admin/EpisodesPage.php:229
+#: src/Admin/EpisodesPage.php:231
 msgid "History and costs"
 msgstr "Verlauf und Kosten"
 
-#: src/Admin/EpisodesPage.php:239
+#: src/Admin/EpisodesPage.php:241
 msgid "Section"
 msgstr "Bereich"
 
-#: src/Admin/EpisodesPage.php:245
+#: src/Admin/EpisodesPage.php:247
 msgid "Episode sections"
 msgstr "Bereiche der Folge"
 
-#: src/Admin/EpisodesPage.php:267
-#: src/Admin/EpisodesPage.php:666
-#: src/Admin/EpisodesPage.php:911
+#: src/Admin/EpisodesPage.php:272
+#: src/Admin/EpisodesPage.php:671
+#: src/Admin/EpisodesPage.php:916
 #: src/Source/UploadSource.php:22
 msgid "Fact script"
 msgstr "Vorlage"
 
-#: src/Admin/EpisodesPage.php:282
+#: src/Admin/EpisodesPage.php:287
 msgid "Title, description and chapters are created together with the speech script."
 msgstr "Titel, Beschreibung und Kapitel entstehen zusammen mit dem Sprechskript."
 
-#: src/Admin/EpisodesPage.php:292
+#: src/Admin/EpisodesPage.php:297
 msgid "The audio is created after the text approval."
 msgstr "Das Audio entsteht nach der Textfreigabe."
 
 #. translators: 1: current step number, 2: total number of steps, 3: step title
-#: src/Admin/EpisodesPage.php:332
+#: src/Admin/EpisodesPage.php:337
 #, php-format
 msgid "Step %1$d of %2$d · %3$s"
 msgstr "Schritt %1$d von %2$d · %3$s"
 
-#: src/Admin/EpisodesPage.php:336
+#: src/Admin/EpisodesPage.php:341
 msgid "All steps done"
 msgstr "Alle Schritte erledigt"
 
-#: src/Admin/EpisodesPage.php:344
+#: src/Admin/EpisodesPage.php:349
 msgid "Episode progress"
 msgstr "Fortschritt der Folge"
 
-#: src/Admin/EpisodesPage.php:369
+#: src/Admin/EpisodesPage.php:374
 msgid "Done"
 msgstr "Fertig"
 
 #. translators: %s: date and time of the audio approval
 #. translators: %s: point in time
-#: src/Admin/EpisodesPage.php:372
-#: src/Admin/EpisodesPage.php:1452
+#: src/Admin/EpisodesPage.php:377
+#: src/Admin/EpisodesPage.php:1485
 #, php-format
 msgid "Audio approved on %s. Publishing is done by hand in Podlove."
 msgstr "Audio freigegeben am %s. Veröffentlicht wird von Hand in Podlove."
 
-#: src/Admin/EpisodesPage.php:379
+#: src/Admin/EpisodesPage.php:384
 msgid "Open Podlove draft"
 msgstr "Podlove-Entwurf öffnen"
 
 #. translators: 1: current step number, 2: total number of steps
-#: src/Admin/EpisodesPage.php:394
+#: src/Admin/EpisodesPage.php:399
 #, php-format
 msgid "Up next · Step %1$d of %2$d"
 msgstr "Jetzt dran · Schritt %1$d von %2$d"
 
 #. translators: 1: current step number, 2: total number of steps
-#: src/Admin/EpisodesPage.php:394
+#: src/Admin/EpisodesPage.php:399
 #, php-format
 msgid "Running · Step %1$d of %2$d"
 msgstr "Läuft gerade · Schritt %1$d von %2$d"
 
-#: src/Admin/EpisodesPage.php:404
+#: src/Admin/EpisodesPage.php:409
 msgid "A step got stuck"
 msgstr "Ein Schritt ist hängengeblieben"
 
-#: src/Admin/EpisodesPage.php:405
+#: src/Admin/EpisodesPage.php:410
 msgid "The reason is shown in the yellow box at the top and in the history. “Resume run” picks up again at the missing step."
 msgstr "Der Grund steht oben im gelben Kasten und im Verlauf. „Lauf fortsetzen“ setzt beim fehlenden Schritt wieder an."
 
-#: src/Admin/EpisodesPage.php:415
+#: src/Admin/EpisodesPage.php:420
 msgid "The speech script is being written"
 msgstr "Das Sprechskript entsteht"
 
-#: src/Admin/EpisodesPage.php:420
+#: src/Admin/EpisodesPage.php:425
 msgid "Editing, number diff, fact check and publishing data run in the background, a few minutes in total."
 msgstr "Redigat, Zahlen-Diff, Faktenprüfung und Veröffentlichungsdaten laufen im Hintergrund, zusammen einige Minuten."
 
-#: src/Admin/EpisodesPage.php:422
+#: src/Admin/EpisodesPage.php:427
 msgid "Create speech script"
 msgstr "Sprechskript erzeugen"
 
-#: src/Admin/EpisodesPage.php:423
+#: src/Admin/EpisodesPage.php:428
 msgid "The fact script is turned into the speech script; then the number diff and fact check review it."
 msgstr "Aus dem Faktenskript wird das Sprechskript; danach prüfen Zahlen-Diff und Faktenprüfung."
 
-#: src/Admin/EpisodesPage.php:424
-#: src/Admin/EpisodesPage.php:810
+#: src/Admin/EpisodesPage.php:429
+#: src/Admin/EpisodesPage.php:815
 msgid "Start editing"
 msgstr "Redigat starten"
 
-#: src/Admin/EpisodesPage.php:429
+#: src/Admin/EpisodesPage.php:434
 msgid "Read and approve the text"
 msgstr "Text lesen und freigeben"
 
-#: src/Admin/EpisodesPage.php:432
+#: src/Admin/EpisodesPage.php:437
 msgid "Go to the open items"
 msgstr "Zu den offenen Punkten"
 
-#: src/Admin/EpisodesPage.php:433
+#: src/Admin/EpisodesPage.php:438
 msgid "Locked until the open items have been fixed in the text or acknowledged."
 msgstr "Gesperrt, bis die offenen Punkte im Text behoben oder bestätigt sind."
 
-#: src/Admin/EpisodesPage.php:435
-#: src/Admin/EpisodesPage.php:1200
+#: src/Admin/EpisodesPage.php:440
+#: src/Admin/EpisodesPage.php:1233
 #: src/Admin/MailApproval.php:90
 msgid "Approve text"
 msgstr "Text freigeben"
 
-#: src/Admin/EpisodesPage.php:437
+#: src/Admin/EpisodesPage.php:442
 msgid "After that, audio, Auphonic and Podlove run on their own. The audio approval request arrives by e-mail."
 msgstr "Danach laufen Audio, Auphonic und Podlove von selbst. Die Audiofreigabe kommt per Mail."
 
-#: src/Admin/EpisodesPage.php:438
+#: src/Admin/EpisodesPage.php:443
 msgid "After that, you create the audio."
 msgstr "Danach erzeugst du das Audio."
 
-#: src/Admin/EpisodesPage.php:439
+#: src/Admin/EpisodesPage.php:444
 msgid "Read speech script"
 msgstr "Sprechskript lesen"
 
-#: src/Admin/EpisodesPage.php:447
+#: src/Admin/EpisodesPage.php:452
 msgid "The audio is being created"
 msgstr "Das Audio entsteht"
 
 #. translators: 1: number of voiced segments, 2: total number of segments
 #. translators: 1: number of services working fine, 2: total number of services
-#: src/Admin/EpisodesPage.php:450
-#: src/Admin/EpisodesPage.php:460
+#: src/Admin/EpisodesPage.php:455
+#: src/Admin/EpisodesPage.php:465
 #: src/Admin/Overview.php:120
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d von %2$d"
 
-#: src/Admin/EpisodesPage.php:453
+#: src/Admin/EpisodesPage.php:458
 msgid "segments voiced. Then assembly and Auphonic, all on their own."
 msgstr "Segmenten vertont. Danach Montage und Auphonic, alles von selbst."
 
-#: src/Admin/EpisodesPage.php:466
-#: src/Admin/EpisodesPage.php:474
-#: src/Admin/EpisodesPage.php:1302
+#: src/Admin/EpisodesPage.php:471
+#: src/Admin/EpisodesPage.php:479
+#: src/Admin/EpisodesPage.php:1335
 msgid "Create audio"
 msgstr "Audio erzeugen"
 
-#: src/Admin/EpisodesPage.php:468
+#: src/Admin/EpisodesPage.php:473
 msgid "Each paragraph becomes a segment and is voiced with the voice clone."
 msgstr "Jeder Absatz wird ein Segment und über den Stimmklon vertont."
 
 #. translators: 1: number of finished segments, 2: total number of segments
-#: src/Admin/EpisodesPage.php:470
+#: src/Admin/EpisodesPage.php:475
 #, php-format
 msgid "%1$d of %2$d segments done. Missing ones will be created, then the assembly."
 msgstr "%1$d von %2$d Segmenten fertig. Fehlende werden erzeugt, danach die Montage."
 
-#: src/Admin/EpisodesPage.php:474
-#: src/Admin/EpisodesPage.php:1303
+#: src/Admin/EpisodesPage.php:479
+#: src/Admin/EpisodesPage.php:1336
 msgid "Create missing segments"
 msgstr "Fehlende Segmente erzeugen"
 
-#: src/Admin/EpisodesPage.php:482
+#: src/Admin/EpisodesPage.php:487
 msgid "The episode is being sent to Auphonic"
 msgstr "Die Folge geht an Auphonic"
 
-#: src/Admin/EpisodesPage.php:483
+#: src/Admin/EpisodesPage.php:488
 msgid "The assembly is done. Auphonic is now computing levels, loudness and chapter marks."
 msgstr "Die Montage ist fertig. Pegel, Loudness und Kapitelmarken rechnet jetzt Auphonic."
 
-#: src/Admin/EpisodesPage.php:485
-#: src/Admin/EpisodesPage.php:1820
+#: src/Admin/EpisodesPage.php:490
+#: src/Admin/EpisodesPage.php:1853
 msgid "Send to Auphonic"
 msgstr "An Auphonic senden"
 
-#: src/Admin/EpisodesPage.php:486
+#: src/Admin/EpisodesPage.php:491
 msgid "The raw assembly is done. You can listen to it in the Audio tab."
 msgstr "Die Rohmontage ist fertig. Anhören kannst du sie im Reiter Audio."
 
-#: src/Admin/EpisodesPage.php:494
+#: src/Admin/EpisodesPage.php:499
 msgid "Auphonic is mastering the episode"
 msgstr "Auphonic mastert die Folge"
 
-#: src/Admin/EpisodesPage.php:495
+#: src/Admin/EpisodesPage.php:500
 msgid "The callback then creates the Podlove draft. Nothing to do here."
 msgstr "Der Rückruf legt danach den Podlove-Entwurf an. Hier ist nichts zu tun."
 
-#: src/Admin/EpisodesPage.php:505
+#: src/Admin/EpisodesPage.php:510
 msgid "Listen to and approve the mastered version"
 msgstr "Gemasterte Fassung anhören und freigeben"
 
-#: src/Admin/EpisodesPage.php:510
+#: src/Admin/EpisodesPage.php:515
 msgid "Exactly as it will appear in the feed. Individual segments and the chapter jumps of the raw assembly are in the Audio tab."
 msgstr "So, wie sie im Feed stehen wird. Einzelne Segmente und die Kapitelsprünge der Rohmontage stehen im Reiter Audio."
 
-#: src/Admin/EpisodesPage.php:511
-#: src/Admin/EpisodesPage.php:1481
+#: src/Admin/EpisodesPage.php:516
+#: src/Admin/EpisodesPage.php:1514
 msgid "Approve audio"
 msgstr "Audio freigeben"
 
-#: src/Admin/EpisodesPage.php:512
+#: src/Admin/EpisodesPage.php:517
 msgid "Something sounds wrong"
 msgstr "Eine Stelle klingt falsch"
 
-#: src/Admin/EpisodesPage.php:513
+#: src/Admin/EpisodesPage.php:518
 #: src/Notify/Notifier.php:229
 msgid "Publishing is then done by hand in Podlove."
 msgstr "Veröffentlicht wird danach von Hand in Podlove."
 
 #. translators: 1: number of numbers that are not in the source, 2: number of other open discrepancies
-#: src/Admin/EpisodesPage.php:573
-#: src/Admin/EpisodesPage.php:575
-#: src/Admin/EpisodesPage.php:834
+#: src/Admin/EpisodesPage.php:578
+#: src/Admin/EpisodesPage.php:580
+#: src/Admin/EpisodesPage.php:839
 msgid "Number diff"
 msgstr "Zahlen-Diff"
 
 #. translators: %d: number of fact check notes
 #. translators: %d: number of open serious findings
-#: src/Admin/EpisodesPage.php:578
-#: src/Admin/EpisodesPage.php:584
-#: src/Admin/EpisodesPage.php:586
-#: src/Admin/EpisodesPage.php:1063
+#: src/Admin/EpisodesPage.php:583
+#: src/Admin/EpisodesPage.php:589
+#: src/Admin/EpisodesPage.php:591
+#: src/Admin/EpisodesPage.php:1085
 #: src/Admin/PromptsPage.php:51
 msgid "Fact check"
 msgstr "Faktenprüfung"
 
-#: src/Admin/EpisodesPage.php:578
-#: src/Admin/EpisodesPage.php:598
+#: src/Admin/EpisodesPage.php:583
+#: src/Admin/EpisodesPage.php:603
 msgid "still running"
 msgstr "läuft noch"
 
 #. translators: %d: number of fact check notes
-#: src/Admin/EpisodesPage.php:584
+#: src/Admin/EpisodesPage.php:589
 msgid "no findings"
 msgstr "ohne Befund"
 
 #. translators: %d: number of fact check notes
-#: src/Admin/EpisodesPage.php:584
+#: src/Admin/EpisodesPage.php:589
 #, php-format
 msgid "%d notes, none open"
 msgstr "%d Hinweise, keiner offen"
 
 #. translators: %d: number of open serious findings
-#: src/Admin/EpisodesPage.php:586
+#: src/Admin/EpisodesPage.php:591
 #, php-format
 msgid "%d serious, open"
 msgstr "%d schwerwiegend, offen"
 
 #. translators: %d: estimated length in minutes
-#: src/Admin/EpisodesPage.php:608
-#: src/Admin/EpisodesPage.php:610
-#: src/Admin/EpisodesPage.php:633
+#: src/Admin/EpisodesPage.php:613
+#: src/Admin/EpisodesPage.php:615
+#: src/Admin/EpisodesPage.php:638
 #: src/Admin/Overview.php:171
 msgid "Length"
 msgstr "Länge"
 
 #. translators: %d: estimated length in minutes
-#: src/Admin/EpisodesPage.php:608
+#: src/Admin/EpisodesPage.php:613
 #, php-format
 msgid "about %d instead of at most 30 minutes"
 msgstr "rund %d statt höchstens 30 Minuten"
 
 #. translators: %d: estimated length in minutes
-#: src/Admin/EpisodesPage.php:610
+#: src/Admin/EpisodesPage.php:615
 #, php-format
 msgid "about %d minutes"
 msgstr "rund %d Minuten"
 
-#: src/Admin/EpisodesPage.php:633
+#: src/Admin/EpisodesPage.php:638
 msgid "measured from the assembly"
 msgstr "gemessen an der Montage"
 
 #. translators: %s: number of characters in the speech script
 #. translators: %s: number of billed characters
-#: src/Admin/EpisodesPage.php:640
-#: src/Admin/EpisodesPage.php:1859
+#: src/Admin/EpisodesPage.php:645
+#: src/Admin/EpisodesPage.php:1892
 #, php-format
 msgid "%s characters"
 msgstr "%s Zeichen"
 
-#: src/Admin/EpisodesPage.php:644
+#: src/Admin/EpisodesPage.php:649
 msgid "not written yet"
 msgstr "entsteht noch"
 
-#: src/Admin/EpisodesPage.php:648
 #: src/Admin/EpisodesPage.php:653
+#: src/Admin/EpisodesPage.php:658
 msgid "Checks"
 msgstr "Prüfungen"
 
-#: src/Admin/EpisodesPage.php:648
+#: src/Admin/EpisodesPage.php:653
 msgid "after editing"
 msgstr "nach dem Redigat"
 
 #. translators: %d: number of open check items
-#: src/Admin/EpisodesPage.php:655
+#: src/Admin/EpisodesPage.php:660
 #, php-format
 msgid "%d open"
 msgid_plural "%d open"
 msgstr[0] "%d offen"
 msgstr[1] "%d offen"
 
-#: src/Admin/EpisodesPage.php:656
+#: src/Admin/EpisodesPage.php:661
 msgid "Numbers, facts and sources are clean"
 msgstr "Zahlen, Fakten und Belege sauber"
 
-#: src/Admin/EpisodesPage.php:656
+#: src/Admin/EpisodesPage.php:661
 msgid "in the Speech script tab"
 msgstr "im Reiter Sprechskript"
 
-#: src/Admin/EpisodesPage.php:668
+#: src/Admin/EpisodesPage.php:673
 msgid "characters of source text"
 msgstr "Zeichen Vorlage"
 
-#: src/Admin/EpisodesPage.php:674
+#: src/Admin/EpisodesPage.php:679
 msgid "Costs so far"
 msgstr "Kosten bisher"
 
 #. translators: %s: number of billed ElevenLabs characters
-#: src/Admin/EpisodesPage.php:678
+#: src/Admin/EpisodesPage.php:683
 #, php-format
 msgid "Anthropic estimated · %s ElevenLabs characters"
 msgstr "Anthropic geschätzt · %s Zeichen ElevenLabs"
 
-#: src/Admin/EpisodesPage.php:679
-#: src/Admin/EpisodesPage.php:1851
+#: src/Admin/EpisodesPage.php:684
+#: src/Admin/EpisodesPage.php:1884
 msgid "Anthropic, estimated"
 msgstr "Anthropic, geschätzt"
 
 #. translators: %s: title of the current step
-#: src/Admin/EpisodesPage.php:716
+#: src/Admin/EpisodesPage.php:721
 #, php-format
 msgid "Waiting: %s"
 msgstr "Wartet: %s"
 
 #. translators: %s: title of the current step
-#: src/Admin/EpisodesPage.php:719
+#: src/Admin/EpisodesPage.php:724
 #, php-format
 msgid "%s running"
 msgstr "%s läuft"
 
 #. translators: %s: name of the text source
-#: src/Admin/EpisodesPage.php:737
+#: src/Admin/EpisodesPage.php:742
 #, php-format
 msgid "%s: The text is being created in the background. You will get an e-mail when it is ready."
 msgstr "%s: Der Text entsteht im Hintergrund. Wenn er bereit ist, kommt eine Mail."
 
-#: src/Admin/EpisodesPage.php:738
+#: src/Admin/EpisodesPage.php:743
 msgid "The speech script is being written or is waiting for editing to start."
 msgstr "Das Sprechskript entsteht oder wartet auf den Start des Redigats."
 
-#: src/Admin/EpisodesPage.php:739
+#: src/Admin/EpisodesPage.php:744
 msgid "The text is waiting for your approval."
 msgstr "Der Text wartet auf deine Freigabe."
 
-#: src/Admin/EpisodesPage.php:740
+#: src/Admin/EpisodesPage.php:745
 msgid "The audio is being created. Assembly and Auphonic then run on their own; you will get an e-mail when the Podlove draft is ready."
 msgstr "Das Audio entsteht. Montage und Auphonic laufen danach von selbst; wenn der Podlove-Entwurf bereit ist, kommt eine Mail."
 
-#: src/Admin/EpisodesPage.php:740
+#: src/Admin/EpisodesPage.php:745
 msgid "The audio is waiting to be created."
 msgstr "Das Audio wartet darauf, erzeugt zu werden."
 
-#: src/Admin/EpisodesPage.php:741
+#: src/Admin/EpisodesPage.php:746
 msgid "The episode is being sent to Auphonic."
 msgstr "Die Folge geht an Auphonic."
 
-#: src/Admin/EpisodesPage.php:741
+#: src/Admin/EpisodesPage.php:746
 msgid "The raw assembly is waiting to be sent to Auphonic."
 msgstr "Die Rohmontage wartet darauf, an Auphonic zu gehen."
 
-#: src/Admin/EpisodesPage.php:742
+#: src/Admin/EpisodesPage.php:747
 msgid "Auphonic is mastering the episode; the callback creates the Podlove draft."
 msgstr "Auphonic mastert die Folge; der Rückruf legt den Podlove-Entwurf an."
 
-#: src/Admin/EpisodesPage.php:743
+#: src/Admin/EpisodesPage.php:748
 msgid "The mastered version is waiting for your approval."
 msgstr "Die gemasterte Fassung wartet auf deine Freigabe."
 
-#: src/Admin/EpisodesPage.php:782
+#: src/Admin/EpisodesPage.php:787
 msgid "Resume run"
 msgstr "Lauf fortsetzen"
 
-#: src/Admin/EpisodesPage.php:783
+#: src/Admin/EpisodesPage.php:788
 msgid "Picks up where something is missing. Segments that were already created are kept and cost nothing again."
 msgstr "Setzt dort an, wo es fehlt. Bereits erzeugte Segmente bleiben erhalten und kosten nichts erneut."
 
-#: src/Admin/EpisodesPage.php:811
+#: src/Admin/EpisodesPage.php:816
 msgid "Repeat editing"
 msgstr "Redigat wiederholen"
 
-#: src/Admin/EpisodesPage.php:818
+#: src/Admin/EpisodesPage.php:823
 msgid "Repeating overwrites the speech script and costs tokens again."
 msgstr "Eine Wiederholung überschreibt das Sprechskript und kostet erneut Token."
 
-#: src/Admin/EpisodesPage.php:863
+#: src/Admin/EpisodesPage.php:868
 msgid "Changed numbers"
 msgstr "Geänderte Zahlen"
 
-#: src/Admin/EpisodesPage.php:864
+#: src/Admin/EpisodesPage.php:869
 msgid "Rounded quantities. Acknowledge them if the rounding is intended."
 msgstr "Gerundete Mengenangaben. Bestätigen, wenn die Rundung gewollt ist."
 
-#: src/Admin/EpisodesPage.php:871
+#: src/Admin/EpisodesPage.php:876
 msgid "Missing numbers"
 msgstr "Fehlende Zahlen"
 
-#: src/Admin/EpisodesPage.php:872
+#: src/Admin/EpisodesPage.php:877
 msgid "Present in the source text but not in the speech script."
 msgstr "Stehen in der Vorlage, aber nicht im Sprechskript."
 
-#: src/Admin/EpisodesPage.php:884
+#: src/Admin/EpisodesPage.php:889
 msgid "Differing frequency"
 msgstr "Abweichende Häufigkeit"
 
-#: src/Admin/EpisodesPage.php:885
+#: src/Admin/EpisodesPage.php:890
 msgid "Present on both sides, just a different number of times. Does not block — the mandatory intro mentions the month in addition."
 msgstr "Auf beiden Seiten vorhanden, nur unterschiedlich oft. Blockiert nicht — die vorgeschriebene Anmoderation nennt den Monat zusätzlich."
 
-#: src/Admin/EpisodesPage.php:893
+#: src/Admin/EpisodesPage.php:898
 msgid "All numbers match."
 msgstr "Alle Zahlen stimmen überein."
 
-#: src/Admin/EpisodesPage.php:910
+#: src/Admin/EpisodesPage.php:915
 msgid "Value"
 msgstr "Wert"
 
-#: src/Admin/EpisodesPage.php:912
+#: src/Admin/EpisodesPage.php:917
 #: src/Admin/Workflow.php:64
 msgid "Script"
 msgstr "Skript"
 
-#: src/Admin/EpisodesPage.php:913
+#: src/Admin/EpisodesPage.php:918
 msgid "Location"
 msgstr "Fundstelle"
 
-#: src/Admin/EpisodesPage.php:915
-#: src/Admin/EpisodesPage.php:936
-#: src/Admin/EpisodesPage.php:1087
+#: src/Admin/EpisodesPage.php:920
+#: src/Admin/EpisodesPage.php:941
 msgid "acknowledged"
 msgstr "bestätigt"
 
 #. translators: %s: the corresponding value on the other side
-#: src/Admin/EpisodesPage.php:927
+#: src/Admin/EpisodesPage.php:932
 #, php-format
 msgid "instead of %s"
 msgstr "statt %s"
 
-#: src/Admin/EpisodesPage.php:1072
+#: src/Admin/EpisodesPage.php:1094
 msgid "No content discrepancies found."
 msgstr "Keine inhaltlichen Abweichungen gefunden."
 
-#: src/Admin/EpisodesPage.php:1077
+#: src/Admin/EpisodesPage.php:1099
 msgid "This check comes from a model and does not block on its own. Serious findings, however, must be acknowledged before the text can be approved."
 msgstr "Diese Prüfung kommt von einem Modell und blockiert nicht von sich aus. Schwerwiegende Befunde müssen aber bestätigt werden, bevor der Text freigegeben werden kann."
 
-#: src/Admin/EpisodesPage.php:1083
+#: src/Admin/EpisodesPage.php:1105
 msgid "Severity"
 msgstr "Schwere"
 
-#: src/Admin/EpisodesPage.php:1084
+#: src/Admin/EpisodesPage.php:1106
 msgid "Type"
 msgstr "Art"
 
-#: src/Admin/EpisodesPage.php:1085
+#: src/Admin/EpisodesPage.php:1107
 msgid "In the source"
 msgstr "In der Vorlage"
 
-#: src/Admin/EpisodesPage.php:998
-#: src/Admin/EpisodesPage.php:1086
+#: src/Admin/EpisodesPage.php:1021
+#: src/Admin/EpisodesPage.php:1108
 msgid "In the speech script"
 msgstr "Im Sprechskript"
 
-#: src/Admin/EpisodesPage.php:1118
+#: src/Admin/EpisodesPage.php:1147
 msgid "not needed"
 msgstr "nicht nötig"
 
-#: src/Admin/EpisodesPage.php:1146
+#: src/Admin/EpisodesPage.php:1179
 msgid "Edit text"
 msgstr "Text bearbeiten"
 
 #. translators: %d: number of characters
-#: src/Admin/EpisodesPage.php:1154
+#: src/Admin/EpisodesPage.php:1187
 #, php-format
 msgid "%d characters. The number diff is recalculated after saving."
 msgstr "%d Zeichen. Nach dem Speichern wird der Zahlen-Diff neu gerechnet."
 
-#: src/Admin/EpisodesPage.php:953
-#: src/Admin/EpisodesPage.php:1158
+#: src/Admin/EpisodesPage.php:976
+#: src/Admin/EpisodesPage.php:1191
 msgid "Save and check speech script"
 msgstr "Sprechskript speichern und prüfen"
 
 #. translators: %s: date and time of the text approval
-#: src/Admin/EpisodesPage.php:1175
+#: src/Admin/EpisodesPage.php:1208
 #, php-format
 msgid "Text approved on %s."
 msgstr "Text freigegeben am %s."
 
-#: src/Admin/EpisodesPage.php:1190
+#: src/Admin/EpisodesPage.php:1223
 msgid "Locked while discrepancies are open. Correct the text, or acknowledge the overridable discrepancies and save."
 msgstr "Gesperrt, solange Abweichungen offen sind. Text korrigieren oder die übersteuerbaren Abweichungen bestätigen und speichern."
 
-#: src/Admin/EpisodesPage.php:1217
+#: src/Admin/EpisodesPage.php:1250
 #: src/Admin/Overview.php:170
 msgid "Title"
 msgstr "Titel"
 
-#: src/Admin/EpisodesPage.php:1219
+#: src/Admin/EpisodesPage.php:1252
 msgid "Short description"
 msgstr "Kurzbeschreibung"
 
 #. translators: %d: number of characters of the short description
-#: src/Admin/EpisodesPage.php:1221
+#: src/Admin/EpisodesPage.php:1254
 #, php-format
 msgid " (%d characters)"
 msgstr " (%d Zeichen)"
 
-#: src/Admin/EpisodesPage.php:1223
+#: src/Admin/EpisodesPage.php:1256
 msgid "Description"
 msgstr "Beschreibung"
 
-#: src/Admin/EpisodesPage.php:1226
+#: src/Admin/EpisodesPage.php:1259
 msgid "Keywords"
 msgstr "Schlagwörter"
 
-#: src/Admin/EpisodesPage.php:1233
+#: src/Admin/EpisodesPage.php:1266
 msgid "Chapters"
 msgstr "Kapitel"
 
-#: src/Admin/EpisodesPage.php:1237
+#: src/Admin/EpisodesPage.php:1270
 #: src/Settings/SettingsPage.php:215
 msgid "Disclosure"
 msgstr "Kennzeichnung"
 
-#: src/Admin/EpisodesPage.php:1239
+#: src/Admin/EpisodesPage.php:1272
 msgid "Appears at the end of the show notes. Fixed for this episode; later changes in the settings only affect new episodes."
 msgstr "Steht am Ende der Shownotes. Für diese Folge festgehalten; spätere Änderungen in den Einstellungen wirken nur auf neue Folgen."
 
-#: src/Admin/EpisodesPage.php:1245
+#: src/Admin/EpisodesPage.php:1278
 msgid "Dictionary extended"
 msgstr "Wörterbuch ergänzt"
 
-#: src/Admin/EpisodesPage.php:1256
+#: src/Admin/EpisodesPage.php:1289
 msgid "Created automatically and bound as a new dictionary version before synthesis runs."
 msgstr "Automatisch angelegt und als neue Wörterbuchversion gebunden, bevor die Synthese läuft."
 
-#: src/Admin/EpisodesPage.php:1262
+#: src/Admin/EpisodesPage.php:1295
 msgid "Check pronunciation"
 msgstr "Aussprache prüfen"
 
-#: src/Admin/EpisodesPage.php:1264
+#: src/Admin/EpisodesPage.php:1297
 msgid "These terms are not in the dictionary and might sound wrong. Creating a rule now is cheaper than re-recording them later."
 msgstr "Diese Begriffe stehen nicht im Wörterbuch und könnten falsch klingen. Eine Regel jetzt anzulegen ist billiger, als sie später nachzusprechen."
 
-#: src/Admin/EpisodesPage.php:1290
+#: src/Admin/EpisodesPage.php:1323
 msgid "The audio is only created after the text approval."
 msgstr "Das Audio entsteht erst nach der Textfreigabe."
 
-#: src/Admin/EpisodesPage.php:1310
+#: src/Admin/EpisodesPage.php:1343
 msgid "Unchanged segments keep their audio and cost nothing. Only what has changed is created."
 msgstr "Unveränderte Segmente behalten ihr Audio und kosten nichts. Erzeugt wird nur, was sich geändert hat."
 
 #. translators: 1: finished segments, 2: total, 3: duration
-#: src/Admin/EpisodesPage.php:1320
+#: src/Admin/EpisodesPage.php:1353
 #, php-format
 msgid "%1$d of %2$d segments done, %3$s in total."
 msgstr "%1$d von %2$d Segmenten fertig, zusammen %3$s."
 
-#: src/Admin/EpisodesPage.php:1326
+#: src/Admin/EpisodesPage.php:1359
 msgid "Synthesis is still running."
 msgstr "Die Synthese läuft noch."
 
-#: src/Admin/EpisodesPage.php:1352
+#: src/Admin/EpisodesPage.php:1385
 msgid "Rebuild assembly"
 msgstr "Montage neu rechnen"
 
-#: src/Admin/EpisodesPage.php:1364
+#: src/Admin/EpisodesPage.php:1397
 msgid "Listen to the whole episode"
 msgstr "Die ganze Folge anhören"
 
 #. translators: 1: duration, 2: file size
-#: src/Admin/EpisodesPage.php:1371
+#: src/Admin/EpisodesPage.php:1404
 #, php-format
 msgid "%1$s, %2$s. The file is stored outside the web root and is only delivered after a permission check."
 msgstr "%1$s, %2$s. Die Datei liegt außerhalb des Webverzeichnisses und wird nur nach Rechteprüfung ausgeliefert."
 
-#: src/Admin/EpisodesPage.php:1377
+#: src/Admin/EpisodesPage.php:1410
 msgid "Chapters — click to jump"
 msgstr "Kapitel — anklicken springt"
 
-#: src/Admin/EpisodesPage.php:1389
+#: src/Admin/EpisodesPage.php:1422
 msgid "When jumping, the sentence should be heard from its start, not from the middle."
 msgstr "Beim Springen sollte der Satz von Anfang an zu hören sein, nicht mittendrin."
 
 #. translators: %s: file size
-#: src/Admin/EpisodesPage.php:1396
+#: src/Admin/EpisodesPage.php:1429
 #, php-format
 msgid "A transcript is available (%s), generated from the synthesis timestamps."
 msgstr "Ein Transkript liegt bereit (%s), erzeugt aus den Zeitmarken der Synthese."
 
-#: src/Admin/EpisodesPage.php:1424
+#: src/Admin/EpisodesPage.php:1457
 msgid "This is the raw assembly. Auphonic has mastered it in the meantime — the finished version is approved further down."
 msgstr "Das ist die Rohmontage. Auphonic hat inzwischen gemastert — freigegeben wird weiter unten die fertige Fassung."
 
-#: src/Admin/EpisodesPage.php:1426
+#: src/Admin/EpisodesPage.php:1459
 msgid "This is the raw assembly. Auphonic is processing it right now; the approval comes afterwards, further down."
 msgstr "Das ist die Rohmontage. Auphonic rechnet gerade daran; die Freigabe kommt danach, weiter unten."
 
-#: src/Admin/EpisodesPage.php:1428
+#: src/Admin/EpisodesPage.php:1461
 msgid "This is the raw assembly, still without levelling and loudness. If it sounds right, send it to Auphonic further down. Approval only comes after that."
 msgstr "Das ist die Rohmontage, noch ohne Pegel und Loudness. Klingt sie richtig, geht sie weiter unten an Auphonic. Freigegeben wird erst danach."
 
-#: src/Admin/EpisodesPage.php:1447
+#: src/Admin/EpisodesPage.php:1480
 #: src/Admin/Workflow.php:73
 msgid "Audio approval"
 msgstr "Audiofreigabe"
 
-#: src/Admin/EpisodesPage.php:1462
+#: src/Admin/EpisodesPage.php:1495
 msgid "Auphonic is still processing. As soon as the callback arrives, the approval button appears here."
 msgstr "Auphonic rechnet noch. Sobald der Rückruf da ist, steht hier der Freigabeknopf."
 
-#: src/Admin/EpisodesPage.php:1463
+#: src/Admin/EpisodesPage.php:1496
 msgid "Send to Auphonic first. The mastered version is approved, not the raw assembly."
 msgstr "Zuerst an Auphonic senden. Freigegeben wird die gemasterte Fassung, nicht die Rohmontage."
 
-#: src/Admin/EpisodesPage.php:1471
+#: src/Admin/EpisodesPage.php:1504
 msgid "The finished version, exactly as it appears in the feed:"
 msgstr "Die fertige Fassung, so wie sie im Feed steht:"
 
-#: src/Admin/EpisodesPage.php:1482
+#: src/Admin/EpisodesPage.php:1515
 msgid "Records that the episode has been listened to and found good. This does not publish anything — that is done by hand in Podlove."
 msgstr "Hält fest, dass die Folge gehört und für gut befunden wurde. Veröffentlicht wird dadurch nichts — das geschieht von Hand in Podlove."
 
 #. translators: %d: number of segments
-#: src/Admin/EpisodesPage.php:1503
+#: src/Admin/EpisodesPage.php:1536
 #, php-format
 msgid "Listen to individual segments (%d)"
 msgstr "Einzelne Segmente abhören (%d)"
 
 #. translators: %d: number of flagged segments
-#: src/Admin/EpisodesPage.php:1509
+#: src/Admin/EpisodesPage.php:1542
 #, php-format
 msgid "%d flagged"
 msgid_plural "%d flagged"
 msgstr[0] "%d beanstandet"
 msgstr[1] "%d beanstandet"
 
-#: src/Admin/EpisodesPage.php:1514
+#: src/Admin/EpisodesPage.php:1547
 msgid "Below each segment there is “Correct pronunciation\" — behind it are both options: a dictionary rule for every future episode, or re-speaking the sentence yourself (Voice Changer) for this one episode only. “Flag\" additionally marks the segment so it does not get lost while going through."
 msgstr "Unter jedem Segment steht „Aussprache korrigieren\" — dahinter liegen beide Wege: eine Wörterbuchregel für jede künftige Folge, oder den Satz selbst nachsprechen (Voice Changer) nur für diese eine. „Beanstanden\" markiert das Segment zusätzlich, damit es beim Durchgehen nicht untergeht."
 
-#: src/Admin/EpisodesPage.php:1545
+#: src/Admin/EpisodesPage.php:1578
 msgid "re-spoken"
 msgstr "nachgesprochen"
 
-#: src/Admin/EpisodesPage.php:1556
+#: src/Admin/EpisodesPage.php:1589
 msgid "not created yet"
 msgstr "noch nicht erzeugt"
 
-#: src/Admin/EpisodesPage.php:1568
+#: src/Admin/EpisodesPage.php:1601
 msgid "all good"
 msgstr "in Ordnung"
 
-#: src/Admin/EpisodesPage.php:1568
+#: src/Admin/EpisodesPage.php:1601
 msgid "flag"
 msgstr "beanstanden"
 
-#: src/Admin/EpisodesPage.php:1576
+#: src/Admin/EpisodesPage.php:1609
 msgid "regenerate"
 msgstr "neu erzeugen"
 
-#: src/Admin/EpisodesPage.php:1585
+#: src/Admin/EpisodesPage.php:1618
 msgid "Correct pronunciation — create a rule or re-speak the sentence yourself"
 msgstr "Aussprache korrigieren — Regel anlegen oder Satz selbst nachsprechen"
 
-#: src/Admin/EpisodesPage.php:1601
+#: src/Admin/EpisodesPage.php:1634
 msgid "what sounded wrong?"
 msgstr "was klang falsch?"
 
-#: src/Admin/EpisodesPage.php:1627
+#: src/Admin/EpisodesPage.php:1660
 msgid "Dictionary rule — applies to every future episode"
 msgstr "Wörterbuchregel — wirkt in jeder künftigen Folge"
 
-#: src/Admin/EpisodesPage.php:1628
+#: src/Admin/EpisodesPage.php:1661
 msgid "The right option for a recurring proper name. The phonetic transcription states exactly what should be spoken — the ˈ mark comes before the stressed syllable, ː lengthens the preceding vowel."
 msgstr "Für einen wiederkehrenden Eigennamen der richtige Weg. Die Lautschrift sagt genau, was gesprochen werden soll — das Zeichen ˈ steht vor der betonten Silbe, ː längt den Vokal davor."
 
 #. translators: 1: term, 2: existing pronunciation
-#: src/Admin/EpisodesPage.php:1636
+#: src/Admin/EpisodesPage.php:1669
 #, php-format
 msgid "There is already the rule \"%2$s\" for \"%1$s\". It will be replaced, not duplicated."
 msgstr "Für \"%1$s\" gibt es bereits die Regel \"%2$s\". Sie wird ersetzt, nicht gedoppelt."
 
-#: src/Admin/EpisodesPage.php:1645
+#: src/Admin/EpisodesPage.php:1678
 msgid "Term in the text"
 msgstr "Begriff im Text"
 
-#: src/Admin/EpisodesPage.php:1647
+#: src/Admin/EpisodesPage.php:1680
 msgid "Phonetic transcription (IPA)"
 msgstr "Lautschrift (IPA)"
 
-#: src/Admin/EpisodesPage.php:1649
+#: src/Admin/EpisodesPage.php:1682
 msgid "Respelling (fallback)"
 msgstr "Umschreibung (Rückfall)"
 
-#: src/Admin/EpisodesPage.php:1651
+#: src/Admin/EpisodesPage.php:1684
 msgid "Create rule"
 msgstr "Regel anlegen"
 
-#: src/Admin/EpisodesPage.php:1656
+#: src/Admin/EpisodesPage.php:1689
 msgid "The configured model understands phonetic transcription — it will be used. The respelling is stored as a comment in case you later switch to a model without phonetic support."
 msgstr "Das eingestellte Modell wertet Lautschrift aus — sie wird verwendet. Die Umschreibung wird als Kommentar mitgeschrieben, falls später auf ein Modell ohne Lautschrift gewechselt wird."
 
-#: src/Admin/EpisodesPage.php:1657
+#: src/Admin/EpisodesPage.php:1690
 msgid "The configured model silently discards phonetic transcription — the respelling will be used. The phonetic transcription is stored as a comment so that switching to Eleven v3 means no rework."
 msgstr "Das eingestellte Modell verwirft Lautschrift still — verwendet wird die Umschreibung. Die Lautschrift wird als Kommentar mitgeschrieben, damit ein Wechsel auf Eleven v3 keine Nacharbeit bedeutet."
 
-#: src/Admin/EpisodesPage.php:1662
+#: src/Admin/EpisodesPage.php:1695
 msgid "Re-speak the sentence — applies only to this episode"
 msgstr "Satz nachsprechen — wirkt nur in dieser Folge"
 
-#: src/Admin/EpisodesPage.php:1663
+#: src/Admin/EpisodesPage.php:1696
 msgid "Read the whole sentence aloud, not just the wrong word. The Voice Changer carries over the intonation of the recording; a word spoken on its own sounds noticeably out of place between two sentences."
 msgstr "Lies den ganzen Satz vor, nicht nur das falsche Wort. Der Voice Changer überträgt die Sprechmelodie der Aufnahme; ein einzeln gesprochenes Wort sitzt hörbar falsch zwischen zwei Sätzen."
 
-#: src/Admin/EpisodesPage.php:1668
+#: src/Admin/EpisodesPage.php:1701
 msgid "apply"
 msgstr "übernehmen"
 
-#: src/Admin/EpisodesPage.php:1697
+#: src/Admin/EpisodesPage.php:1730
 msgid "view on Auphonic"
 msgstr "bei Auphonic ansehen"
 
 #. translators: %s: error message
-#: src/Admin/EpisodesPage.php:1708
+#: src/Admin/EpisodesPage.php:1741
 #, php-format
 msgid "The status could not be retrieved: %s"
 msgstr "Der Stand ließ sich nicht abfragen: %s"
 
-#: src/Admin/EpisodesPage.php:1721
+#: src/Admin/EpisodesPage.php:1754
 msgid "Auphonic is done, but the episode is still marked as \"producing\". The callback is missing or fetching the result failed — \"Resume run\" catches up on it."
 msgstr "Auphonic ist fertig, die Folge steht aber noch auf \"produziert\". Der Rückruf fehlt oder das Abholen ist gescheitert — \"Lauf fortsetzen\" holt sie nach."
 
 #. translators: %s: state reported by Auphonic
-#: src/Admin/EpisodesPage.php:1729
+#: src/Admin/EpisodesPage.php:1762
 #, php-format
 msgid "Auphonic reports an error: %s"
 msgstr "Auphonic meldet einen Fehler: %s"
 
 #. translators: %s: state reported by Auphonic
-#: src/Admin/EpisodesPage.php:1738
+#: src/Admin/EpisodesPage.php:1771
 #, php-format
 msgid "Running — Auphonic reports \"%s\". The status is fetched again when the page is reloaded."
 msgstr "Läuft — Auphonic meldet \"%s\". Der Stand wird beim Neuladen der Seite geholt."
 
-#: src/Admin/EpisodesPage.php:1761
+#: src/Admin/EpisodesPage.php:1794
 #: src/Settings/SettingsPage.php:196
 msgid "Production"
 msgstr "Produktion"
 
-#: src/Admin/EpisodesPage.php:1764
+#: src/Admin/EpisodesPage.php:1797
 #: src/Admin/Workflow.php:70
 #: src/Settings/SettingsPage.php:193
 msgid "Auphonic"
 msgstr "Auphonic"
 
-#: src/Admin/EpisodesPage.php:1766
+#: src/Admin/EpisodesPage.php:1799
 msgid "not sent yet"
 msgstr "noch nicht gesendet"
 
-#: src/Admin/EpisodesPage.php:1772
+#: src/Admin/EpisodesPage.php:1805
 msgid "Callback URL"
 msgstr "Rückruf-Adresse"
 
-#: src/Admin/EpisodesPage.php:1774
+#: src/Admin/EpisodesPage.php:1807
 msgid "Auphonic calls this URL as soon as the production is finished. There is no polling."
 msgstr "Auphonic ruft diese Adresse auf, sobald die Produktion fertig ist. Es wird nicht gepollt."
 
-#: src/Admin/EpisodesPage.php:1777
+#: src/Admin/EpisodesPage.php:1810
 msgid "Podlove draft"
 msgstr "Podlove-Entwurf"
 
-#: src/Admin/EpisodesPage.php:1787
+#: src/Admin/EpisodesPage.php:1820
 msgid "no longer a draft"
 msgstr "nicht mehr Entwurf"
 
-#: src/Admin/EpisodesPage.php:1789
+#: src/Admin/EpisodesPage.php:1822
 msgid "The draft is never published automatically. Listen, review, then publish by hand."
 msgstr "Der Entwurf wird nie automatisch veröffentlicht. Anhören, prüfen, dann von Hand publizieren."
 
-#: src/Admin/EpisodesPage.php:1791
+#: src/Admin/EpisodesPage.php:1824
 msgid "created after the Auphonic callback"
 msgstr "entsteht nach dem Rückruf von Auphonic"
 
-#: src/Admin/EpisodesPage.php:1817
+#: src/Admin/EpisodesPage.php:1850
 msgid "Podlove slug"
 msgstr "Podlove-Kennung"
 
-#: src/Admin/EpisodesPage.php:1820
+#: src/Admin/EpisodesPage.php:1853
 msgid "send again"
 msgstr "erneut senden"
 
 #. translators: %s: file name
-#: src/Admin/EpisodesPage.php:1825
+#: src/Admin/EpisodesPage.php:1858
 #, php-format
 msgid "Determines the public file name: %s.mp3. Chapter marks and metadata are sent along; speech recognition must be switched off in the Auphonic preset."
 msgstr "Bestimmt den öffentlichen Dateinamen: %s.mp3. Kapitelmarken und Metadaten reisen mit; im Auphonic-Preset muss die Spracherkennung abgeschaltet sein."
 
-#: src/Admin/EpisodesPage.php:1847
+#: src/Admin/EpisodesPage.php:1880
 msgid "Usage"
 msgstr "Verbrauch"
 
 #. translators: %s: estimated cost in US cents
-#: src/Admin/EpisodesPage.php:1853
+#: src/Admin/EpisodesPage.php:1886
 #, php-format
 msgid "%s US cents"
 msgstr "%s US-Cent"
 
-#: src/Admin/EpisodesPage.php:1857
+#: src/Admin/EpisodesPage.php:1890
 #: src/Admin/Overview.php:93
 #: src/Admin/Overview.php:100
 msgid "ElevenLabs quota"
 msgstr "ElevenLabs-Kontingent"
 
-#: src/Admin/EpisodesPage.php:1863
+#: src/Admin/EpisodesPage.php:1896
 msgid "Storage used"
 msgstr "Belegter Speicher"
 
-#: src/Admin/EpisodesPage.php:1873
+#: src/Admin/EpisodesPage.php:1906
 msgid "Remove raw segment recordings"
 msgstr "Segment-Rohaufnahmen entfernen"
 
-#: src/Admin/EpisodesPage.php:1874
+#: src/Admin/EpisodesPage.php:1907
 msgid "Removes only the individual segments. The finished episode and the transcript remain. Deliberately not automatic — when the next problem comes up, you still want to have them."
 msgstr "Entfernt nur die einzelnen Segmente. Die fertige Folge und das Transkript bleiben. Bewusst nicht automatisch — beim nächsten Fehler will man sie noch haben."
 
-#: src/Admin/EpisodesPage.php:1905
+#: src/Admin/EpisodesPage.php:1938
 msgid "Run log"
 msgstr "Lauf-Log"
 
-#: src/Admin/EpisodesPage.php:1921
+#: src/Admin/EpisodesPage.php:1954
 msgid "Delete"
 msgstr "Entfernen"
 
-#: src/Admin/EpisodesPage.php:1922
+#: src/Admin/EpisodesPage.php:1955
 msgid "Delete this episode including its segments?"
 msgstr "Diese Folge samt Segmenten löschen?"
 
-#: src/Admin/EpisodesPage.php:1927
+#: src/Admin/EpisodesPage.php:1960
 msgid "Delete episode"
 msgstr "Folge löschen"
 
@@ -3607,11 +3606,11 @@ msgstr "Die Antwort enthält kein Audio."
 msgid "Dictionary version %s pinned."
 msgstr "Wörterbuchversion %s fixiert."
 
-#: src/Admin/EpisodeActions.php:397
+#: src/Admin/EpisodeActions.php:403
 msgid "Podlove draft from the montage scheduled (without Auphonic)."
 msgstr "Podlove-Entwurf aus der Montage eingeplant (ohne Auphonic)."
 
-#: src/Admin/EpisodeActions.php:398
+#: src/Admin/EpisodeActions.php:404
 msgid "The Podlove draft is being created from the montage."
 msgstr "Der Podlove-Entwurf wird aus der Montage angelegt."
 
@@ -3909,138 +3908,128 @@ msgstr "Die Quellenprüfung ist eingeplant und dauert im Hintergrund einige Minu
 msgid "Not saved: a new version of the script is being written and would overwrite your changes. Edit the text once it is finished."
 msgstr "Nicht gespeichert: Gerade entsteht eine neue Fassung des Skripts, sie würde deine Änderungen überschreiben. Bearbeite den Text, sobald sie fertig ist."
 
-#. translators: %d: number of accepted corrections
-#: src/Admin/EpisodeActions.php:226
-#, php-format
-msgid "%d corrections from the source check accepted."
-msgstr "%d Korrekturen aus der Quellenprüfung übernommen."
-
-#: src/Admin/EpisodeActions.php:240
+#: src/Admin/EpisodeActions.php:246
 msgid "Saved. The text contains numbers that are not in the source. If you have checked them, tick them under \"Numbers not in the source\" and save again."
 msgstr "Gespeichert. Der Text enthält Zahlen, die nicht in der Vorlage stehen. Wenn du sie geprüft hast, hake sie unter „Zahlen, die nicht in der Vorlage stehen“ an und speichere noch einmal."
 
 #. translators: %s: human-readable time span
-#: src/Admin/EpisodesPage.php:419
+#: src/Admin/EpisodesPage.php:424
 #, php-format
 msgid "The request has been with Anthropic for %s as a batch; the result usually arrives within an hour. The checks then run on their own."
 msgstr "Die Anfrage liegt seit %s als Batch bei Anthropic; das Ergebnis kommt meist innerhalb einer Stunde. Danach laufen die Prüfungen von allein."
 
-#: src/Admin/EpisodesPage.php:573
-#: src/Admin/EpisodesPage.php:595
+#: src/Admin/EpisodesPage.php:578
+#: src/Admin/EpisodesPage.php:600
 msgid "nothing open"
 msgstr "nichts offen"
 
 #. translators: 1: number of numbers that are not in the source, 2: number of other open discrepancies
-#: src/Admin/EpisodesPage.php:575
+#: src/Admin/EpisodesPage.php:580
 #, php-format
 msgid "%1$d not in the source, %2$d other open"
 msgstr "%1$d nicht in der Vorlage, %2$d weitere offen"
 
 #. translators: %d: number of statements contradicted by external sources
-#: src/Admin/EpisodesPage.php:592
-#: src/Admin/EpisodesPage.php:594
-#: src/Admin/EpisodesPage.php:595
-#: src/Admin/EpisodesPage.php:598
+#: src/Admin/EpisodesPage.php:597
+#: src/Admin/EpisodesPage.php:599
+#: src/Admin/EpisodesPage.php:600
+#: src/Admin/EpisodesPage.php:603
 #: src/Admin/PromptsPage.php:52
 msgid "Source check"
 msgstr "Quellenprüfung"
 
-#: src/Admin/EpisodesPage.php:592
+#: src/Admin/EpisodesPage.php:597
 msgid "could not be carried out"
 msgstr "war nicht möglich"
 
 #. translators: %d: number of statements contradicted by external sources
-#: src/Admin/EpisodesPage.php:594
+#: src/Admin/EpisodesPage.php:599
 #, php-format
 msgid "%d statements contradicted, open"
 msgstr "%d Aussagen widerlegt, offen"
 
-#: src/Admin/EpisodesPage.php:798
+#: src/Admin/EpisodesPage.php:803
 msgid "Editing is running in the background. The page updates itself."
 msgstr "Das Redigat läuft im Hintergrund. Die Seite aktualisiert sich von allein."
 
-#: src/Admin/EpisodesPage.php:799
+#: src/Admin/EpisodesPage.php:804
 msgid "A new version is being written in the background. Below is the previous one; it can be edited or approved again only once the new one is finished. The page updates itself, and an e-mail follows if the episode runs automatically."
 msgstr "Im Hintergrund entsteht eine neue Fassung. Unten steht noch die bisherige; bearbeiten und freigeben kannst du erst wieder, wenn die neue fertig ist. Die Seite aktualisiert sich von allein, und bei automatisch laufenden Folgen kommt eine E-Mail."
 
-#: src/Admin/EpisodesPage.php:853
+#: src/Admin/EpisodesPage.php:858
 msgid "Numbers not in the source"
 msgstr "Zahlen, die nicht in der Vorlage stehen"
 
-#: src/Admin/EpisodesPage.php:854
+#: src/Admin/EpisodesPage.php:859
 msgid "Present in the speech script but not in the source text. Either the model invented them — then correct the text — or you corrected an error of the source. Only tick a number if you have checked it yourself."
 msgstr "Sie stehen im Sprechskript, aber nicht in der Vorlage. Entweder hat das Modell sie erfunden, dann berichtige den Text, oder du hast einen Fehler der Vorlage korrigiert. Hake eine Zahl nur an, wenn du sie selbst geprüft hast."
 
-#: src/Admin/EpisodesPage.php:859
+#: src/Admin/EpisodesPage.php:864
 msgid "checked by me"
 msgstr "von mir geprüft"
 
-#: src/Admin/EpisodesPage.php:973
+#: src/Admin/EpisodesPage.php:996
 #: src/Settings/SettingsPage.php:149
 msgid "Source check on the web"
 msgstr "Quellenprüfung im Web"
 
-#: src/Admin/EpisodesPage.php:976
+#: src/Admin/EpisodesPage.php:999
 msgid "Still running. Reload the page in a few minutes."
 msgstr "Läuft noch. Lade die Seite in einigen Minuten neu."
 
-#: src/Admin/EpisodesPage.php:985
+#: src/Admin/EpisodesPage.php:1008
 msgid "Could not be carried out: "
 msgstr "War nicht möglich: "
 
-#: src/Admin/EpisodesPage.php:987
+#: src/Admin/EpisodesPage.php:1010
 msgid "No statement was contradicted by the sources found. Only a selection of the statements is checked."
 msgstr "Keine Aussage wurde von den gefundenen Quellen widerlegt. Geprüft wird nur eine Auswahl der Aussagen."
 
-#: src/Admin/EpisodesPage.php:989
+#: src/Admin/EpisodesPage.php:1012
 msgid "The other checks compare the script only with your source text. This one looks up lasting facts on the web and so also finds errors in the source text."
 msgstr "Die anderen Prüfungen vergleichen das Skript nur mit deiner Vorlage. Diese schlägt bleibende Tatsachen im Web nach und findet so auch Fehler in der Vorlage."
 
-#: src/Admin/EpisodesPage.php:995
-msgid "External sources contradict these statements. Open the link and decide: accept the suggestion, or keep the text. The choice applies when you save the script."
-msgstr "Externe Quellen widersprechen diesen Aussagen. Öffne den Link und entscheide: Vorschlag übernehmen oder Text behalten. Die Auswahl gilt, sobald du das Skript speicherst."
-
-#: src/Admin/EpisodesPage.php:999
+#: src/Admin/EpisodesPage.php:1022
 msgid "According to the source"
 msgstr "Laut Quelle"
 
-#: src/Admin/EpisodesPage.php:1000
+#: src/Admin/EpisodesPage.php:1023
+#: src/Admin/EpisodesPage.php:1109
 msgid "Suggestion"
 msgstr "Vorschlag"
 
-#: src/Admin/EpisodesPage.php:1001
+#: src/Admin/EpisodesPage.php:1024
+#: src/Admin/EpisodesPage.php:1110
 msgid "Decision"
 msgstr "Entscheidung"
 
-#: src/Admin/EpisodesPage.php:1022
+#: src/Admin/EpisodesPage.php:1045
+#: src/Admin/EpisodesPage.php:1139
 msgid "changed in the text"
 msgstr "im Text geändert"
 
-#: src/Admin/EpisodesPage.php:1026
-msgid "accept suggestion"
-msgstr "Vorschlag übernehmen"
-
-#: src/Admin/EpisodesPage.php:1031
+#: src/Admin/EpisodesPage.php:1051
+#: src/Admin/EpisodesPage.php:1145
 msgid "checked, keep the text"
 msgstr "geprüft, Text behalten"
 
-#: src/Admin/EpisodesPage.php:1046
+#: src/Admin/EpisodesPage.php:1066
 msgid "Repeat source check"
 msgstr "Quellenprüfung wiederholen"
 
-#: src/Admin/EpisodesPage.php:1046
+#: src/Admin/EpisodesPage.php:1066
 msgid "Check against web sources"
 msgstr "Gegen Webquellen prüfen"
 
-#: src/Admin/EpisodesPage.php:1047
+#: src/Admin/EpisodesPage.php:1067
 msgid "Uses the web search of the model and costs extra. Save changes to the text first."
 msgstr "Nutzt die Websuche des Modells und kostet extra. Speichere Textänderungen vorher."
 
-#: src/Admin/EpisodesPage.php:1066
+#: src/Admin/EpisodesPage.php:1088
 msgid "There is no result for this version of the text yet."
 msgstr "Für diese Fassung des Textes gibt es noch kein Ergebnis."
 
-#: src/Admin/EpisodesPage.php:1140
+#: src/Admin/EpisodesPage.php:1173
 msgid "Previous version"
 msgstr "Bisherige Fassung"
 
@@ -4087,7 +4076,7 @@ msgid "A new version of the script is being written. It has to be finished befor
 msgstr "Gerade entsteht eine neue Fassung des Skripts. Erst wenn sie fertig ist, lässt sich der Text freigeben."
 
 #. translators: 1: number of contradictions, 2: number of discarded findings, 3: number of web searches, 4: estimated cost in US cents
-#: src/Pipeline/SourceCheck.php:76
+#: src/Pipeline/SourceCheck.php:74
 #, php-format
 msgid "%1$d statements contradicted by external sources, %2$d findings discarded for lack of evidence. %3$d web searches, estimated %4$s US cents."
 msgstr "%1$d Aussagen von externen Quellen widerlegt, %2$d Befunde ohne Beleg verworfen. %3$d Websuchen, geschätzt %4$s US-Cent."
@@ -4104,6 +4093,34 @@ msgstr "Für Skript, Faktenprüfung, Metadaten und Wörterbuch, sofern ein Schri
 msgid "For the source check on the web and for add-ons with web research."
 msgstr "Für die Quellenprüfung im Web und für Add-ons mit Webrecherche."
 
-#: src/Pipeline/SourceCheck.php:94
+#: src/Pipeline/SourceCheck.php:92
 msgid "The text was not checked against external sources; the reason is in the Speech script tab."
 msgstr "Der Text wurde nicht gegen externe Quellen geprüft; der Grund steht im Reiter „Sprechskript“."
+
+#. translators: %d: number of accepted corrections
+#: src/Admin/EpisodeActions.php:227
+#, php-format
+msgid "%d suggested corrections accepted."
+msgstr "%d vorgeschlagene Korrekturen übernommen."
+
+#: src/Admin/EpisodeActions.php:233
+msgid "Saved, but the suggestion was not accepted: the sentence is no longer in the text in this form."
+msgstr "Gespeichert, aber der Vorschlag wurde nicht übernommen: Der Satz steht so nicht mehr im Text."
+
+#: src/Admin/EpisodeActions.php:244
+msgid "Suggestion accepted."
+msgstr "Vorschlag übernommen."
+
+#. translators: %s: suggested sentence
+#: src/Admin/EpisodesPage.php:965
+#, php-format
+msgid "Accept suggestion: %s"
+msgstr "Vorschlag übernehmen: %s"
+
+#: src/Admin/EpisodesPage.php:966
+msgid "Accept suggestion"
+msgstr "Vorschlag übernehmen"
+
+#: src/Admin/EpisodesPage.php:1018
+msgid "External sources contradict these statements. Open the link and decide: accept the suggestion with one click, or keep the text. Accepting saves the script right away."
+msgstr "Externe Quellen widersprechen diesen Aussagen. Öffne den Link und entscheide: Vorschlag mit einem Klick übernehmen oder Text behalten. Beim Übernehmen wird das Skript sofort gespeichert."

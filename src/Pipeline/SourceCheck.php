@@ -7,9 +7,7 @@ use Sonoquill\Ai\AnthropicClient;
 use Sonoquill\Ai\SourceCheckPrompt;
 use Sonoquill\Ai\WebSearch;
 use Sonoquill\Db\EpisodeRepository;
-use Sonoquill\Numbers\DiffResult;
 use Sonoquill\Numbers\NumberExtractor;
-use Sonoquill\Numbers\ScriptGuard;
 use Sonoquill\Settings\Options;
 
 /**
@@ -163,12 +161,7 @@ final class SourceCheck
                 continue;
             }
 
-            // A suggestion that would itself be stopped by the script check, or
-            // that changes nothing, is not offered.
-            if ($finding['vorschlag'] === $finding['stelle'] || ScriptGuard::isBlocking($finding['vorschlag'])) {
-                $finding['vorschlag'] = '';
-            }
-
+            $finding = Suggestions::clean($finding, $script);
             $finding['key'] = self::KEY_PREFIX . substr(md5($finding['stelle'] . '|' . $finding['wert_quelle']), 0, 12);
             $kept[] = $finding;
         }
@@ -227,46 +220,5 @@ final class SourceCheck
         }
 
         return array_values(array_filter($keys));
-    }
-
-    /**
-     * Puts the suggested wordings of the chosen findings into the script.
-     *
-     * Accepting a suggestion is the confirmation for its numbers: the person
-     * has seen the old value, the new one and the source. So the number diff
-     * does not ask about the same two numbers again.
-     *
-     * @param list<array<string,string>> $findings
-     * @param list<string>               $chosen   Keys of the suggestions to accept.
-     *
-     * @return array{script:string,applied:list<string>,confirmed:list<string>}
-     */
-    public static function apply(string $script, array $findings, array $chosen, string $language): array
-    {
-        $applied = [];
-        $confirmed = [];
-
-        foreach ($findings as $finding) {
-            $key = (string) ($finding['key'] ?? '');
-            $old = (string) ($finding['stelle'] ?? '');
-            $new = (string) ($finding['vorschlag'] ?? '');
-            if (!in_array($key, $chosen, true) || $old === '' || $new === '' || substr_count($script, $old) !== 1) {
-                continue;
-            }
-
-            $script = str_replace($old, $new, $script);
-            $applied[] = $key;
-
-            $before = NumberExtractor::counted($old, $language);
-            $after = NumberExtractor::counted($new, $language);
-            foreach (array_keys(array_diff_key($after, $before)) as $number) {
-                $confirmed[] = DiffResult::INVENTED_PREFIX . $number;
-            }
-            foreach (array_keys(array_diff_key($before, $after)) as $number) {
-                $confirmed[] = (string) $number;
-            }
-        }
-
-        return ['script' => $script, 'applied' => $applied, 'confirmed' => array_values(array_unique($confirmed))];
     }
 }

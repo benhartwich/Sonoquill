@@ -47,10 +47,10 @@ final class FactCheck
                 throw new \RuntimeException(__('The response was not JSON.', 'sonoquill'));
             }
 
-            $findings = array_values(array_filter(
-                (array) ($data['befunde'] ?? []),
-                static fn ($f): bool => is_array($f)
-            ));
+            $findings = array_map(
+                static fn (array $f): array => Suggestions::clean($f, $script),
+                array_values(array_filter((array) ($data['befunde'] ?? []), 'is_array'))
+            );
 
             // The findings are numbered. A confirmation given for number 0 of an
             // earlier check does not apply to number 0 of this one.
@@ -92,7 +92,40 @@ final class FactCheck
     }
 
     /**
-     * Keys of the severe findings that must be confirmed.
+     * The findings with the keys under which they are confirmed or accepted.
+     *
+     * @param array<string,mixed> $episode
+     *
+     * @return list<array<string,mixed>>
+     */
+    public static function findings(array $episode): array
+    {
+        $findings = [];
+        foreach (EpisodeRepository::decodeList($episode['factcheck_json'] ?? null) as $index => $finding) {
+            if (is_array($finding)) {
+                $findings[] = ['key' => 'fakt:' . $index] + $finding;
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * Has the sentence been changed since the check? Findings without a
+     * passage (of earlier versions, or not found in the script) never count
+     * as settled; they have to be confirmed.
+     *
+     * @param array<string,mixed> $finding
+     */
+    public static function isSettledIn(array $finding, string $script): bool
+    {
+        $passage = (string) ($finding['stelle'] ?? '');
+
+        return $passage !== '' && !str_contains($script, $passage);
+    }
+
+    /**
+     * Keys of the severe findings that must be confirmed or corrected.
      *
      * @return list<string>
      */
@@ -104,9 +137,10 @@ final class FactCheck
         }
 
         $keys = [];
-        foreach (EpisodeRepository::decodeList($episode['factcheck_json'] ?? null) as $index => $finding) {
-            if (($finding['schwere'] ?? '') === 'hoch') {
-                $keys[] = 'fakt:' . $index;
+        $script = (string) ($episode['script_text'] ?? '');
+        foreach (self::findings($episode) as $finding) {
+            if (($finding['schwere'] ?? '') === 'hoch' && !self::isSettledIn($finding, $script)) {
+                $keys[] = $finding['key'];
             }
         }
 

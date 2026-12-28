@@ -8,6 +8,7 @@ use Sonoquill\Db\EpisodeRepository;
 use Sonoquill\Db\EpisodeStatus;
 use Sonoquill\Pipeline\Gate;
 use Sonoquill\Pipeline\SourceCheck;
+use Sonoquill\Pipeline\Suggestions;
 use Sonoquill\Support\Crypto;
 use Sonoquill\Support\KeyStore;
 use Sonoquill\Tests\Wp;
@@ -90,7 +91,7 @@ final class SourceCheckTest extends WpTestCase
         SourceCheck::run($id);
 
         $findings = SourceCheck::findings(EpisodeRepository::find($id));
-        $result = SourceCheck::apply(self::SENTENCE, $findings, [$findings[0]['key']], 'de');
+        $result = Suggestions::apply(self::SENTENCE, $findings, [$findings[0]['key']], 'de');
         self::assertSame(self::finding()['vorschlag'], $result['script']);
         self::assertSame(['neu:zahl:25000', 'zahl:30000'], $result['confirmed']);
 
@@ -132,7 +133,7 @@ final class SourceCheckTest extends WpTestCase
         [$kept] = SourceCheck::accept([self::finding(['vorschlag' => 'Mit 25200 Kelvin.'])], self::SENTENCE, ['science.nasa.gov/hubble/sirius' => true]);
 
         self::assertSame('', $kept[0]['vorschlag']);
-        self::assertSame([], SourceCheck::apply(self::SENTENCE, $kept, [$kept[0]['key']], 'de')['applied']);
+        self::assertSame([], Suggestions::apply(self::SENTENCE, $kept, [$kept[0]['key']], 'de')['applied']);
     }
 
     public function testAFailureIsVisibleButDoesNotBlock(): void

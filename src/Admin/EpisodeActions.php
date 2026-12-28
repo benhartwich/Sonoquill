@@ -8,7 +8,7 @@ namespace Sonoquill\Admin;
 // phpcs:disable WordPress.WP.AlternativeFunctions.unlink_unlink -- Removing files in the plugin's own storage directory.
 
 use Sonoquill\Numbers\DiffResult;
-use Sonoquill\Pipeline\SourceCheck;
+use Sonoquill\Pipeline\Suggestions;
 use Sonoquill\Db\EpisodeRepository;
 use Sonoquill\Db\EpisodeStatus;
 use Sonoquill\Pipeline\Gate;
@@ -198,11 +198,12 @@ final class EpisodeActions
         $allowed = Gate::acknowledgeableKeys($id);
         $acknowledged = array_values(array_intersect($submitted, $allowed));
 
-        // Suggestions of the source check that were accepted.
+        // Suggestions of the fact check or source check that were accepted. The
+        // button sends the whole form, so unsaved edits and ticks are kept.
         $chosen = isset($_POST['uebernehmen']) && is_array($_POST['uebernehmen'])
             ? array_map('sanitize_text_field', wp_unslash($_POST['uebernehmen']))
             : [];
-        $corrected = SourceCheck::apply($script, SourceCheck::findings($episode), $chosen, \Sonoquill\Settings\Options::baseLanguage());
+        $corrected = Suggestions::apply($script, Suggestions::forEpisode($episode), $chosen, \Sonoquill\Settings\Options::baseLanguage());
         $script = $corrected['script'];
         $acknowledged = array_values(array_unique(array_merge($acknowledged, $corrected['confirmed'])));
 
@@ -223,9 +224,14 @@ final class EpisodeActions
         if ($corrected['applied'] !== []) {
             EpisodeRepository::log($id, 'freigabe', sprintf(
                 /* translators: %d: number of accepted corrections */
-                __('%d corrections from the source check accepted.', 'sonoquill'),
+                __('%d suggested corrections accepted.', 'sonoquill'),
                 count($corrected['applied'])
             ));
+        }
+
+        if ($chosen !== [] && $corrected['applied'] === []) {
+            self::notice('warning', __('Saved, but the suggestion was not accepted: the sentence is no longer in the text in this form.', 'sonoquill'));
+            self::back($id);
         }
 
         $newNumbers = array_filter(
@@ -235,11 +241,11 @@ final class EpisodeActions
 
         self::notice(
             $result['blocking'] ? 'warning' : 'success',
-            $result['blocking']
+            ($corrected['applied'] !== [] ? __('Suggestion accepted.', 'sonoquill') . ' ' : '') . ($result['blocking']
                 ? ($newNumbers !== []
                     ? __('Saved. The text contains numbers that are not in the source. If you have checked them, tick them under "Numbers not in the source" and save again.', 'sonoquill')
                     : __('Saved. There are still open deviations.', 'sonoquill'))
-                : __('Saved. The check is clean.', 'sonoquill')
+                : __('Saved. The check is clean.', 'sonoquill'))
         );
 
         self::back($id);
