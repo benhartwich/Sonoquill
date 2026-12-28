@@ -1821,7 +1821,7 @@ msgstr "Die Prüfung ist mit einem Fehler abgebrochen."
 #: src/Health/Checks/AnthropicCheck.php:39
 #: src/Health/Checks/AuphonicCheck.php:42
 #: src/Health/Checks/DictionaryCheck.php:52
-#: src/Health/Checks/ElevenLabsCheck.php:36
+#: src/Health/Checks/ElevenLabsCheck.php:37
 msgid "Credentials could not be read."
 msgstr "Zugangsdaten nicht lesbar."
 
@@ -1839,7 +1839,7 @@ msgstr "Nicht erreichbar."
 
 #: src/Health/Checks/AnthropicCheck.php:76
 #: src/Health/Checks/DictionaryCheck.php:103
-#: src/Health/Checks/ElevenLabsCheck.php:59
+#: src/Health/Checks/ElevenLabsCheck.php:66
 msgid "API key not accepted (HTTP 401)."
 msgstr "API-Key wird abgelehnt (HTTP 401)."
 
@@ -1865,7 +1865,7 @@ msgstr "Die ID des Workspace in den Einstellungen eintragen — sie steht in der
 #: src/Health/Checks/AnthropicCheck.php:100
 #: src/Health/Checks/AuphonicCheck.php:71
 #: src/Health/Checks/DictionaryCheck.php:114
-#: src/Health/Checks/ElevenLabsCheck.php:64
+#: src/Health/Checks/ElevenLabsCheck.php:71
 #, php-format
 msgid "Unexpected response (HTTP %d)."
 msgstr "Unerwartete Antwort (HTTP %d)."
@@ -2071,41 +2071,42 @@ msgstr "Das Verzeichnis %s gibt es nicht."
 msgid "The directory %s is not writable by the web server."
 msgstr "Das Verzeichnis %s ist für den Webserver nicht beschreibbar."
 
-#: src/Health/Checks/ElevenLabsCheck.php:40
+#: src/Health/Checks/ElevenLabsCheck.php:41
 msgid "No API key configured."
 msgstr "Kein API-Key hinterlegt."
 
-#: src/Health/Checks/ElevenLabsCheck.php:52
+#: src/Health/Checks/ElevenLabsCheck.php:53
 msgid "Could not be reached."
 msgstr "Nicht erreichbar."
 
 #. translators: 1: number of characters used, 2: character limit of the quota, 3: percentage of the quota used
-#: src/Health/Checks/ElevenLabsCheck.php:75
+#: src/Health/Checks/ElevenLabsCheck.php:82
 #, php-format
 msgid "Quota: %1$s of %2$s characters used (%3$d %%)."
 msgstr "Kontingent: %1$s von %2$s Zeichen verbraucht (%3$d %%)."
 
-#: src/Health/Checks/ElevenLabsCheck.php:84
+#: src/Health/Checks/ElevenLabsCheck.php:91
+#: src/Health/Checks/ElevenLabsCheck.php:111
 msgid "Reachable, but no voice ID configured."
 msgstr "Erreichbar, aber keine Voice-ID hinterlegt."
 
 #. translators: %s: name of the ElevenLabs subscription plan
-#: src/Health/Checks/ElevenLabsCheck.php:89
+#: src/Health/Checks/ElevenLabsCheck.php:96
 #, php-format
 msgid "Reachable (plan %s)."
 msgstr "Erreichbar (Tarif %s)."
 
 #. translators: %s: name of the ElevenLabs subscription plan
-#: src/Health/Checks/ElevenLabsCheck.php:89
+#: src/Health/Checks/ElevenLabsCheck.php:96
 msgid "Reachable."
 msgstr "Erreichbar."
 
-#: src/Health/Checks/ElevenLabsCheck.php:104
+#: src/Health/Checks/ElevenLabsCheck.php:139
 msgid "The format looks right — the key has probably expired or been revoked."
 msgstr "Die Form stimmt — vermutlich ist der Schlüssel abgelaufen oder wurde zurückgezogen."
 
 #. translators: %d: length of the stored API key in characters
-#: src/Health/Checks/ElevenLabsCheck.php:109
+#: src/Health/Checks/ElevenLabsCheck.php:144
 #, php-format
 msgid "The stored value is %d characters long and does not start with \"sk_\". ElevenLabs keys start with \"sk_\". Is it perhaps a different value copied from the dashboard?"
 msgstr "Der gespeicherte Wert ist %d Zeichen lang und beginnt nicht mit \"sk_\". ElevenLabs-Schlüssel beginnen mit \"sk_\". Steht dort vielleicht ein anderer Wert aus der Oberfläche?"
@@ -4124,3 +4125,15 @@ msgstr "Vorschlag übernehmen"
 #: src/Admin/EpisodesPage.php:1018
 msgid "External sources contradict these statements. Open the link and decide: accept the suggestion with one click, or keep the text. Accepting saves the script right away."
 msgstr "Externe Quellen widersprechen diesen Aussagen. Öffne den Link und entscheide: Vorschlag mit einem Klick übernehmen oder Text behalten. Beim Übernehmen wird das Skript sofort gespeichert."
+
+#: src/Health/Checks/ElevenLabsCheck.php:107
+msgid "The key is valid, but may not read your account, so the remaining quota is not shown. To see it, give the key the permission \"user_read\" at ElevenLabs."
+msgstr "Der Schlüssel ist gültig, darf aber deine Kontodaten nicht lesen. Deshalb fehlt die Anzeige des restlichen Guthabens. Wenn du sie willst, gib dem Schlüssel bei ElevenLabs das Recht \"user_read\"."
+
+#: src/Health/Checks/ElevenLabsCheck.php:123
+msgid "Reachable, but the configured voice could not be read with this key."
+msgstr "Erreichbar, aber die eingestellte Stimme lässt sich mit diesem Schlüssel nicht abrufen."
+
+#: src/Health/Checks/ElevenLabsCheck.php:126
+msgid "Reachable, the configured voice was found."
+msgstr "Erreichbar, die eingestellte Stimme wurde gefunden."

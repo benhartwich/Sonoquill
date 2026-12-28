@@ -17,6 +17,7 @@ use Sonoquill\Support\CryptoException;
 final class ElevenLabsCheck implements CheckInterface
 {
     private const ENDPOINT = 'https://api.elevenlabs.io/v1/user/subscription';
+    private const VOICES   = 'https://api.elevenlabs.io/v1/voices/';
 
     public function id(): string
     {
@@ -55,6 +56,12 @@ final class ElevenLabsCheck implements CheckInterface
         $code = (int) wp_remote_retrieve_response_code($response);
         $body = json_decode((string) wp_remote_retrieve_body($response), true);
 
+        // ElevenLabs answers 401 both for a wrong key and for a valid one that
+        // may not read the account. Only the body tells them apart.
+        if ($code === 401 && is_array($body) && ($body['detail']['status'] ?? '') === 'missing_permissions') {
+            return $this->restrictedKey($key);
+        }
+
         if ($code === 401) {
             return Result::fail(__('API key not accepted (HTTP 401).', 'sonoquill'), $this->shapeHint($key));
         }
@@ -89,6 +96,34 @@ final class ElevenLabsCheck implements CheckInterface
             $tier !== '' ? sprintf(__('Reachable (plan %s).', 'sonoquill'), $tier) : __('Reachable.', 'sonoquill'),
             $detail
         );
+    }
+
+    /**
+     * A key without the permission "user_read" cannot show the quota, but it
+     * can speak. Whether it reaches the configured voice is what matters.
+     */
+    private function restrictedKey(string $key): Result
+    {
+        $hint = __('The key is valid, but may not read your account, so the remaining quota is not shown. To see it, give the key the permission "user_read" at ElevenLabs.', 'sonoquill');
+
+        $voiceId = Options::get('elevenlabs_voice_id');
+        if ($voiceId === '') {
+            return Result::warn(__('Reachable, but no voice ID configured.', 'sonoquill'), $hint);
+        }
+
+        $response = wp_remote_get(self::VOICES . rawurlencode($voiceId), [
+            'timeout' => 10,
+            'headers' => [
+                'xi-api-key' => $key,
+                'accept'     => 'application/json',
+            ],
+        ]);
+
+        if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
+            return Result::warn(__('Reachable, but the configured voice could not be read with this key.', 'sonoquill'), $hint);
+        }
+
+        return Result::ok(__('Reachable, the configured voice was found.', 'sonoquill'), $hint);
     }
 
     /**
