@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Sonoquill – AI Podcast Production 0.7.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sonoquill\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sonoquill-key\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T07:00:46+00:00\n"
+"POT-Creation-Date: 2026-12-28T18:03:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sonoquill\n"
@@ -2027,7 +2027,7 @@ msgstr ""
 #: src/Health/Checks/AnthropicCheck.php:39
 #: src/Health/Checks/AuphonicCheck.php:42
 #: src/Health/Checks/DictionaryCheck.php:52
-#: src/Health/Checks/ElevenLabsCheck.php:36
+#: src/Health/Checks/ElevenLabsCheck.php:37
 msgid "Credentials could not be read."
 msgstr ""
 
@@ -2045,7 +2045,7 @@ msgstr ""
 
 #: src/Health/Checks/AnthropicCheck.php:76
 #: src/Health/Checks/DictionaryCheck.php:103
-#: src/Health/Checks/ElevenLabsCheck.php:59
+#: src/Health/Checks/ElevenLabsCheck.php:66
 msgid "API key not accepted (HTTP 401)."
 msgstr ""
 
@@ -2071,7 +2071,7 @@ msgstr ""
 #: src/Health/Checks/AnthropicCheck.php:100
 #: src/Health/Checks/AuphonicCheck.php:71
 #: src/Health/Checks/DictionaryCheck.php:114
-#: src/Health/Checks/ElevenLabsCheck.php:64
+#: src/Health/Checks/ElevenLabsCheck.php:71
 #, php-format
 msgid "Unexpected response (HTTP %d)."
 msgstr ""
@@ -2285,41 +2285,54 @@ msgstr ""
 msgid "The directory %s is not writable by the web server."
 msgstr ""
 
-#: src/Health/Checks/ElevenLabsCheck.php:40
+#: src/Health/Checks/ElevenLabsCheck.php:41
 msgid "No API key configured."
 msgstr ""
 
-#: src/Health/Checks/ElevenLabsCheck.php:52
+#: src/Health/Checks/ElevenLabsCheck.php:53
 msgid "Could not be reached."
 msgstr ""
 
 #. translators: 1: number of characters used, 2: character limit of the quota, 3: percentage of the quota used
-#: src/Health/Checks/ElevenLabsCheck.php:75
+#: src/Health/Checks/ElevenLabsCheck.php:82
 #, php-format
 msgid "Quota: %1$s of %2$s characters used (%3$d %%)."
 msgstr ""
 
-#: src/Health/Checks/ElevenLabsCheck.php:84
+#: src/Health/Checks/ElevenLabsCheck.php:91
+#: src/Health/Checks/ElevenLabsCheck.php:111
 msgid "Reachable, but no voice ID configured."
 msgstr ""
 
 #. translators: %s: name of the ElevenLabs subscription plan
-#: src/Health/Checks/ElevenLabsCheck.php:89
+#: src/Health/Checks/ElevenLabsCheck.php:96
 #, php-format
 msgid "Reachable (plan %s)."
 msgstr ""
 
 #. translators: %s: name of the ElevenLabs subscription plan
-#: src/Health/Checks/ElevenLabsCheck.php:89
+#: src/Health/Checks/ElevenLabsCheck.php:96
 msgid "Reachable."
 msgstr ""
 
-#: src/Health/Checks/ElevenLabsCheck.php:104
+#: src/Health/Checks/ElevenLabsCheck.php:107
+msgid "The key is valid, but may not read your account, so the remaining quota is not shown. To see it, give the key the permission \"user_read\" at ElevenLabs."
+msgstr ""
+
+#: src/Health/Checks/ElevenLabsCheck.php:123
+msgid "Reachable, but the configured voice could not be read with this key."
+msgstr ""
+
+#: src/Health/Checks/ElevenLabsCheck.php:126
+msgid "Reachable, the configured voice was found."
+msgstr ""
+
+#: src/Health/Checks/ElevenLabsCheck.php:139
 msgid "The format looks right — the key has probably expired or been revoked."
 msgstr ""
 
 #. translators: %d: length of the stored API key in characters
-#: src/Health/Checks/ElevenLabsCheck.php:109
+#: src/Health/Checks/ElevenLabsCheck.php:144
 #, php-format
 msgid "The stored value is %d characters long and does not start with \"sk_\". ElevenLabs keys start with \"sk_\". Is it perhaps a different value copied from the dashboard?"
 msgstr ""
