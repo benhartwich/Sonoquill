@@ -217,9 +217,11 @@ final class Ffmpeg
      * @param list<string>                          $separators  Separator files.
      * @param list<array{ms:int,datei:int,dauer:int}> $separatorAt Separator starts on the speech montage timeline, with index into $separators and duration.
      *
+     * @param int                                   $outroFadeInMs Fade-in of the outro, 0 for none.
+     *
      * @throws \RuntimeException
      */
-    public static function wrapWithMusic(string $speech, ?string $opener, ?string $outro, string $output, array $plan, int $openerMs, int $overlapMs, array $separators = [], array $separatorAt = [], int $bitrateKbps = 192): void
+    public static function wrapWithMusic(string $speech, ?string $opener, ?string $outro, string $output, array $plan, int $openerMs, int $overlapMs, array $separators = [], array $separatorAt = [], int $bitrateKbps = 192, int $outroFadeInMs = 0): void
     {
         $command = [self::ffmpegPath(), '-y', '-nostdin', '-i', $speech];
         $filters = [];
@@ -248,9 +250,10 @@ final class Ffmpeg
             $command[] = '-i';
             $command[] = $outro;
             $filters[] = sprintf(
-                '[%1$d:a]aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-21:TP=-3:LRA=11,adelay=%2$d|%2$d[e]',
+                '[%1$d:a]aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-21:TP=-3:LRA=11%3$s,adelay=%2$d|%2$d[e]',
                 $index++,
-                $plan['outro']
+                $plan['outro'],
+                $outroFadeInMs > 0 ? ',afade=t=in:d=' . number_format($outroFadeInMs / 1000, 3, '.', '') : ''
             );
             $mix[] = '[e]';
         }

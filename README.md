@@ -88,6 +88,7 @@ Filters:
 | `sonoquill_source_check_searches` | `int $max` (web searches per source check, default 6) |
 | `sonoquill_use_batch` | `bool $use, int $episodeId, string $step` |
 | `sonoquill_music_for_episode` | `array $music` (opener, outro, trenner), `int $episodeId` |
+| `sonoquill_outro_timing` | `array $timing` (`gap_ms` from the end of the speech, negative = under the last words; `fade_in_ms`), `int $episodeId`; only with ffmpeg |
 | `sonoquill_episode_slug` | `string $slug, array $episode` — only when the slug is first generated |
 | `sonoquill_podcast_languages` | `array $choices` language code => name for the settings |
 | `sonoquill_storage_dir`, `sonoquill_dictionary_file`, `sonoquill_podlove_asset` | paths and the Podlove asset |

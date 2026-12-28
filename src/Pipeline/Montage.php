@@ -260,9 +260,10 @@ final class Montage
                 $speechMs = \Sonoquill\Audio\AudioEngine::durationMs($speechFile) ?? $offset;
                 $openerMs = $music['opener'] !== null ? (int) (\Sonoquill\Audio\AudioEngine::durationMs($music['opener']) ?? 0) : 0;
                 $outroMs = $music['outro'] !== null ? (int) (\Sonoquill\Audio\AudioEngine::durationMs($music['outro']) ?? 0) : 0;
-                $plan = MusicBed::plan($openerMs, $speechMs, $outroMs);
+                $timing = MusicBed::outroTiming($episodeId);
+                $plan = MusicBed::plan($openerMs, $speechMs, $outroMs, MusicBed::OVERLAP_MS, $timing['gap_ms']);
 
-                Ffmpeg::wrapWithMusic($speechFile, $music['opener'], $music['outro'], $output, $plan, $openerMs, MusicBed::OVERLAP_MS, $music['trenner'], $separatorAt);
+                Ffmpeg::wrapWithMusic($speechFile, $music['opener'], $music['outro'], $output, $plan, $openerMs, MusicBed::OVERLAP_MS, $music['trenner'], $separatorAt, 192, $timing['fade_in_ms']);
 
                 $shift = $plan['speech'];
                 $musicNote = sprintf(
