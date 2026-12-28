@@ -4,12 +4,12 @@ declare(strict_types=1);
 namespace Sonoquill\Tests\Unit;
 
 use Sonoquill\Audio\MusicBed;
-use PHPUnit\Framework\TestCase;
+use Sonoquill\Tests\WpTestCase;
 
 /**
  * Zeitplan für Opener, Stimme und Outro. Daran hängen Kapitel und Transkript.
  */
-final class MusicBedTest extends TestCase
+final class MusicBedTest extends WpTestCase
 {
     public function testOpenerOverlapsTheFirstSentence(): void
     {
@@ -19,6 +19,28 @@ final class MusicBedTest extends TestCase
         self::assertSame(9072, $plan['speech']);
         self::assertSame(9072 + 40000 + 600, $plan['outro']);
         self::assertSame(9072 + 40000 + 600 + 16040, $plan['total']);
+    }
+
+    public function testOutroCanBeginUnderTheLastWords(): void
+    {
+        self::assertSame(['gap_ms' => 600, 'fade_in_ms' => 0], MusicBed::outroTiming(7));
+
+        add_filter('sonoquill_outro_timing', static fn (): array => ['gap_ms' => -2170, 'fade_in_ms' => 2000]);
+        $timing = MusicBed::outroTiming(7);
+        self::assertSame(['gap_ms' => -2170, 'fade_in_ms' => 2000], $timing);
+
+        $plan = MusicBed::plan(20600, 40000, 15000, MusicBed::OVERLAP_MS, $timing['gap_ms']);
+        self::assertSame(17600 + 40000 - 2170, $plan['outro']);
+        self::assertSame($plan['outro'] + 15000, $plan['total']);
+    }
+
+    public function testAnImpossibleOutroTimingFallsBack(): void
+    {
+        add_filter('sonoquill_outro_timing', static fn (): array => ['gap_ms' => 'later', 'fade_in_ms' => -5]);
+        self::assertSame(['gap_ms' => 600, 'fade_in_ms' => 0], MusicBed::outroTiming(7));
+
+        // Never before the file begins, and never mistaken for "no outro" (-1).
+        self::assertSame(0, MusicBed::plan(0, 1000, 15000, MusicBed::OVERLAP_MS, -5000)['outro']);
     }
 
     public function testWithoutMusicNothingMoves(): void

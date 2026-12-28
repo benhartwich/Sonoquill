@@ -266,9 +266,38 @@ final class MusicBed
     public static function plan(int $openerMs, int $speechMs, int $outroMs, int $overlapMs = self::OVERLAP_MS, int $gapMs = self::GAP_MS): array
     {
         $speech = $openerMs > 0 ? max(0, $openerMs - min($overlapMs, $openerMs)) : 0;
-        $outro = $outroMs > 0 ? $speech + $speechMs + $gapMs : -1;
+        $outro = $outroMs > 0 ? max(0, $speech + $speechMs + $gapMs) : -1;
         $total = max($speech + $speechMs, $outro >= 0 ? $outro + $outroMs : 0, $openerMs);
 
         return ['speech' => $speech, 'outro' => $outro, 'total' => $total];
+    }
+
+    /**
+     * When the outro begins and how softly, for the assembly with ffmpeg.
+     *
+     * @return array{gap_ms:int,fade_in_ms:int}
+     */
+    public static function outroTiming(int $episodeId): array
+    {
+        $default = ['gap_ms' => self::GAP_MS, 'fade_in_ms' => 0];
+
+        /**
+         * Filter: start of the outro. `gap_ms` counts from the end of the
+         * speech file, which ends with 1.5 seconds of room tone after the last
+         * word; a negative value lets the outro begin under the last words.
+         * `fade_in_ms` fades it in.
+         *
+         * @param array{gap_ms:int,fade_in_ms:int} $default
+         * @param int                              $episodeId
+         */
+        $timing = apply_filters('sonoquill_outro_timing', $default, $episodeId);
+        if (!is_array($timing)) {
+            return $default;
+        }
+
+        return [
+            'gap_ms'     => is_numeric($timing['gap_ms'] ?? null) ? (int) $timing['gap_ms'] : self::GAP_MS,
+            'fade_in_ms' => is_numeric($timing['fade_in_ms'] ?? null) ? max(0, (int) $timing['fade_in_ms']) : 0,
+        ];
     }
 }
