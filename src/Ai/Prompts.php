@@ -34,7 +34,7 @@ final class Prompts
     public const OPTION = 'aaspf_prompts';
 
     /** Name => short description for the backend. */
-    public const NAMES = ['script', 'metadata', 'factcheck', 'dictionary'];
+    public const NAMES = ['script', 'metadata', 'factcheck', 'sourcecheck', 'dictionary'];
 
     /** Languages with bundled prompts. Others fall back to English. */
     public const LANGUAGES = ['de', 'en'];

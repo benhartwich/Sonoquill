@@ -53,8 +53,8 @@ final class Options
             'elevenlabs_dictionary_id'         => '',
             'elevenlabs_dictionary_version_id' => '',
             'anthropic_api_key'    => '',
-            'anthropic_model'      => 'claude-opus-5-5',
-            'anthropic_model_research' => 'claude-sonnet-5',
+            'anthropic_model'      => 'claude-opus-5-6',
+            'anthropic_model_research' => 'claude-sonnet-5-6',
             // Models for single steps; empty means the main model.
             'anthropic_model_factcheck'  => '',
             'anthropic_model_metadata'   => '',
@@ -63,6 +63,9 @@ final class Options
             // Hard number gate (NumberDiff). Only German and English figures
             // are understood; for other languages it is switched off anyway.
             'number_gate'          => true,
+            // Lasting facts against the web (Pipeline\SourceCheck). Opt-in: it costs
+            // extra per episode and needs web search enabled at Anthropic.
+            'source_check'         => false,
             'music_enabled'        => false,
             // Opener/outro variants: fixed, rotate or random (deterministic per episode).
             'music_rotation'       => 'fixed',

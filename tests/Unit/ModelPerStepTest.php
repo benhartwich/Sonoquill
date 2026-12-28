@@ -35,7 +35,7 @@ final class ModelPerStepTest extends WpTestCase
         self::assertSame('claude-fable-5-1', AnthropicClient::modelForStep('faktenpruefung'));
         self::assertSame('claude-haiku-5-5', AnthropicClient::modelForStep('metadaten'));
         self::assertSame('claude-sonnet-5-5', AnthropicClient::modelForStep('woerterbuch'));
-        self::assertSame('claude-sonnet-5', AnthropicClient::modelForStep('research'), 'Existing research setting, default value.');
+        self::assertSame('claude-sonnet-5-6', AnthropicClient::modelForStep('research'), 'Existing research setting, default value.');
     }
 
     public function testFilterGetsTheLastWord(): void

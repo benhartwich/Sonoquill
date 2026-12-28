@@ -34,6 +34,7 @@ final class SettingsSanitizer
         'anthropic_batch',
         'music_enabled',
         'number_gate',
+        'source_check',
         'mail_approval_links',
     ];
 

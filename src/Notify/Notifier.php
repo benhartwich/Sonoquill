@@ -9,8 +9,11 @@ namespace Sonoquill\Notify;
 // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only table names from $wpdb->prefix are interpolated; all values go through $wpdb->prepare().
 
 use Sonoquill\Admin\EpisodesPage;
+use Sonoquill\Ai\BatchGate;
 use Sonoquill\Db\EpisodeRepository;
 use Sonoquill\Db\EpisodeStatus;
+use Sonoquill\Pipeline\Scheduler;
+use Sonoquill\Pipeline\SourceCheck;
 use Sonoquill\Settings\Options;
 use Sonoquill\Support\RunLog;
 
@@ -38,13 +41,28 @@ final class Notifier
      * After editing, fact check and metadata: is the text waiting now?
      *
      * Called at the end of each of these steps. The mail only goes out once all
-     * three are done, and only once per episode.
+     * of them are done, and only once per version of the text.
+     *
+     * @param string $finishedHook The step that is just ending — it still counts as running in Action Scheduler.
      */
-    public static function maybeTextReady(int $episodeId): void
+    public static function maybeTextReady(int $episodeId, string $finishedHook = ''): void
     {
         $episode = EpisodeRepository::find($episodeId);
         if ($episode === null || !self::isTextReady($episode)) {
             return;
+        }
+
+        // After a repeated edit the title of the previous version is still
+        // there, so its presence alone does not show that this version is done.
+        foreach ([
+            Scheduler::HOOK_METADATA    => 'metadaten',
+            Scheduler::HOOK_FACTCHECK   => 'faktenpruefung',
+            Scheduler::HOOK_SOURCECHECK => SourceCheck::STEP,
+        ] as $hook => $step) {
+            if ($hook !== $finishedHook
+                && (Scheduler::isQueued($hook, $episodeId) || BatchGate::isPending($episodeId, $step))) {
+                return;
+            }
         }
 
         if ((int) ($episode['auto_chain'] ?? 0) === 1 && empty($episode['text_notified_at'])) {
@@ -111,7 +129,8 @@ final class Notifier
         $severe = count(array_filter($facts, static fn (array $f): bool => ($f['schwere'] ?? '') === 'hoch'));
         $chars = mb_strlen((string) $episode['script_text']);
 
-        $version = self::version($episode, 'redigat', '/^Sprechskript erzeugt/u');
+        /* translators: 1: script length in characters, 2: input tokens, 3: output tokens, 4: estimated cost in US cents */
+        $version = self::version($episode, 'redigat', __('Spoken script generated: %1$d characters. Tokens: %2$d in, %3$d out, estimated %4$s US cents.', 'sonoquill'), ['Spoken script generated', 'Sprechskript erzeugt']);
 
         $lines = [];
         /* translators: %s: episode title */
@@ -134,6 +153,10 @@ final class Notifier
             );
         /* translators: 1: total number of fact check findings, 2: number of severe findings */
         $lines[] = sprintf(__('Fact check: %1$d findings, %2$d of them severe.', 'sonoquill'), count($facts), $severe);
+
+        foreach (self::sourceCheckLines($episode) as $line) {
+            $lines[] = $line;
+        }
 
         foreach (\Sonoquill\Source\Sources::forEpisode($episode)->mailLines($episode) as $line) {
             $lines[] = $line;
@@ -178,7 +201,8 @@ final class Notifier
         $chapters = EpisodeRepository::decodeList($episode['chapters'] ?? null);
         $duration = (int) ($episode['duration_ms'] ?? 0);
 
-        $version = self::version($episode, 'podlove', '/^Entwurf #\d+ angelegt/u');
+        /* translators: 1: Podlove post ID, 2: file name, 3: file size, 4: optional addition, 5: linked assets */
+        $version = self::version($episode, 'podlove', __('Draft #%1$d created. File %2$s (%3$s)%4$s. Linked: %5$s.', 'sonoquill'), ['Draft #', 'Entwurf #']);
 
         $lines = [
             \Sonoquill\Settings\Options::directProduction()
@@ -311,16 +335,62 @@ final class Notifier
     }
 
     /**
-     * Which version this is: counted from the log entries of a step.
+     * What external sources say about the text, with links.
      *
      * @param array<string,mixed> $episode
+     *
+     * @return list<string>
      */
-    private static function version(array $episode, string $step, string $pattern): int
+    private static function sourceCheckLines(array $episode): array
     {
+        if (($episode['sourcecheck_json'] ?? null) === null) {
+            return [];
+        }
+
+        $failure = SourceCheck::failure($episode);
+        if ($failure !== '') {
+            return [__('Source check: could not be carried out — ', 'sonoquill') . $failure];
+        }
+
+        $findings = SourceCheck::findings($episode);
+        /* translators: %d: number of statements contradicted by external sources */
+        $lines = [sprintf(__('Source check: %d statements contradicted by external sources.', 'sonoquill'), count($findings))];
+        foreach ($findings as $finding) {
+            /* translators: 1: value in the script, 2: value according to the source, 3: link to the source */
+            $lines[] = sprintf(__('  - in the text: %1$s, according to the source: %2$s (%3$s)', 'sonoquill'), $finding['wert_skript'] ?? '', $finding['wert_quelle'] ?? '', $finding['quelle_url'] ?? '');
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Which version this is: counted from the log entries of a step.
+     *
+     * The log is written in the language of the site at that time. So the
+     * fixed beginning of the current translation counts, and those of the
+     * bundled languages.
+     *
+     * @param array<string,mixed> $episode
+     * @param string              $message The log message in the current language, with its placeholders.
+     * @param list<string>        $known   Beginnings in the bundled languages.
+     */
+    private static function version(array $episode, string $step, string $message, array $known): int
+    {
+        $current = trim(explode('%', $message, 2)[0]);
+        if ($current !== '') {
+            $known[] = $current;
+        }
+
         $count = 0;
         foreach (EpisodeRepository::decodeList($episode['run_log'] ?? null) as $entry) {
-            if (($entry['schritt'] ?? '') === $step && preg_match($pattern, (string) ($entry['text'] ?? '')) === 1) {
-                $count++;
+            if (($entry['schritt'] ?? '') !== $step) {
+                continue;
+            }
+            foreach ($known as $beginning) {
+                if (str_starts_with((string) ($entry['text'] ?? ''), $beginning)) {
+                    $count++;
+                    break;
+                }
             }
         }
 

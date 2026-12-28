@@ -78,4 +78,13 @@ final class PricingTest extends TestCase
 
         \Sonoquill\Tests\Wp::reset();
     }
+
+    public function testModelsOfDecember2026(): void
+    {
+        Pricing::reset();
+        self::assertSame([4.0, 20.0], Pricing::rates('claude-opus-5-6'));
+        self::assertSame([2.0, 10.0], Pricing::rates('claude-sonnet-5-6'));
+        self::assertSame([8.0, 40.0], Pricing::rates('claude-fable-5-2'));
+        self::assertSame([], Pricing::warnings());
+    }
 }

@@ -58,7 +58,12 @@ final class Workflow
             $raw[self::QUELLEN] = [__('Sources', 'sonoquill'), trim((string) ($episode['source_text'] ?? '')) !== ''];
         }
 
-        $raw[self::SKRIPT] = [__('Script', 'sonoquill'), trim((string) ($episode['script_text'] ?? '')) !== ''];
+        // While a repeated edit runs, the old script is still there — the station
+        // is running nevertheless.
+        $raw[self::SKRIPT] = [
+            __('Script', 'sonoquill'),
+            trim((string) ($episode['script_text'] ?? '')) !== '' && $status !== EpisodeStatus::REDIGAT_RUNNING,
+        ];
         $raw[self::TEXTFREIGABE] = [__('Text approval', 'sonoquill'), $afterApproval];
         $raw[self::AUDIO] = [__('Audio', 'sonoquill'), $mix !== '' && EpisodeStorage::exists($mix) && (int) $summary['offen'] === 0];
         if (!\Sonoquill\Settings\Options::directProduction()) {

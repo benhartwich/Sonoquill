@@ -92,6 +92,7 @@ final class Schema
 	diff_acknowledged text NULL,
 	guard_json text NULL,
 	factcheck_json longtext NULL,
+	sourcecheck_json longtext NULL,
 	dictionary_added text NULL,
 	chapters longtext NULL,
 	ai_disclosure_text text NULL,

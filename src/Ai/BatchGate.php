@@ -80,6 +80,8 @@ final class BatchGate
     /**
      * @param string|list<array<string,mixed>> $user
      * @param array<string,mixed>              $options
+     * @param string|null                      $identity System prompt to recognise the request by, if the real one contains
+     *                                                   parts that may change while the batch is running.
      *
      * @throws PendingBatch        if the response is still pending.
      * @throws AnthropicException  on an error, either direct or within the batch.
@@ -91,14 +93,18 @@ final class BatchGate
         string $resumeHook,
         string $system,
         string|array $user,
-        array $options = []
+        array $options = [],
+        ?string $identity = null
     ): AnthropicResponse {
         if (!self::useBatch($episodeId, $step)) {
             return $client->complete($system, $user, $options);
         }
 
         $payload = $client->payload($system, $user, $options);
-        $hash = substr(hash('sha256', (string) wp_json_encode($payload)), 0, 24);
+        // With an identity the episode is part of it: only its own answer is meant.
+        $hash = substr(hash('sha256', (string) wp_json_encode(
+            $identity === null ? $payload : [$episodeId, $step, ['system' => $identity] + $payload]
+        )), 0, 24);
         $key = self::PREFIX . $hash;
         $state = get_option($key);
 
@@ -120,9 +126,17 @@ final class BatchGate
                     update_option($key, $state, false);
                 }
 
-                AnthropicClient::ensureNotRefused($state['nachricht']);
+                try {
+                    AnthropicClient::ensureNotRefused($state['nachricht']);
 
-                return AnthropicClient::interpret($state['nachricht'], true, true);
+                    return AnthropicClient::interpret($state['nachricht'], true, true);
+                } catch (AnthropicException $e) {
+                    // An unusable answer must not be handed out again: the next
+                    // attempt asks the model anew.
+                    delete_option($key);
+
+                    throw $e;
+                }
             }
 
             if (($state['status'] ?? '') === 'fehler') {
@@ -235,6 +249,19 @@ final class BatchGate
         self::finish($key, $hash, $state);
     }
 
+    /** Is this step of the episode waiting for its batch? */
+    public static function isPending(int $episodeId, string $step): bool
+    {
+        foreach ((array) get_option(self::INDEX, []) as $hash => $id) {
+            $state = (int) $id === $episodeId ? get_option(self::PREFIX . $hash) : null;
+            if (is_array($state) && ($state['status'] ?? '') === 'laeuft' && ($state['schritt'] ?? '') === $step) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Is this episode waiting for a batch? Then it is not stuck, it is waiting.
      *
@@ -261,9 +288,27 @@ final class BatchGate
     }
 
     /**
-     * Remove collected responses after one week. For the daily run.
+     * Drops the answers of one step of an episode that have been read. The
+     * next run of the step then asks the model again. Running batches stay.
      */
-    public static function cleanup(): void
+    public static function forget(int $episodeId, string $step): void
+    {
+        foreach (self::storedNames() as $name) {
+            $state = get_option($name);
+            if (is_array($state)
+                && ($state['status'] ?? '') === 'fertig'
+                && !empty($state['gebucht'])
+                && (int) ($state['folge'] ?? 0) === $episodeId
+                && ($state['schritt'] ?? '') === $step) {
+                delete_option($name);
+            }
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function storedNames(): array
     {
         global $wpdb;
 
@@ -272,13 +317,21 @@ final class BatchGate
             $wpdb->esc_like(self::PREFIX) . '%'
         ));
 
-        foreach ((array) $names as $name) {
-            if ($name === self::INDEX) {
-                continue;
-            }
-            $state = get_option((string) $name);
+        return array_values(array_filter(
+            array_map('strval', (array) $names),
+            static fn (string $name): bool => $name !== self::INDEX
+        ));
+    }
+
+    /**
+     * Remove collected responses after one week. For the daily run.
+     */
+    public static function cleanup(): void
+    {
+        foreach (self::storedNames() as $name) {
+            $state = get_option($name);
             if (is_array($state) && ($state['status'] ?? '') === 'fertig' && time() - (int) ($state['fertig'] ?? 0) > WEEK_IN_SECONDS) {
-                delete_option((string) $name);
+                delete_option($name);
             }
         }
     }

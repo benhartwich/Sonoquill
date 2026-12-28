@@ -29,6 +29,23 @@ final class DigitExtractor
     private const SIGN = '(?<![\p{L}\p{N}])[\-\x{2212}\x{2013}](?=\d)|minus\s+';
 
     /**
+     * Thousands grouped by spaces: "30 000", the usual form in printed
+     * German and in scientific texts. Read as 30 and 0, it made the correct
+     * "dreißigtausend" an invented number (sky preview January 2027).
+     *
+     * A no-break or thin space only ever joins one number. An ordinary space
+     * can also stand between two numbers ("f/5 100 mm"), so there the
+     * digits must look like one: five or more in total, or a last group of
+     * three zeros.
+     */
+    private const SPACE_GROUPED = '(?<![\d.,:\/])(?:'
+        . '[1-9]\d{0,2}(?:[\x{A0}\x{2009}\x{202F}]\d{3})+'
+        . '|[1-9]\d{1,2}(?:\x{20}\d{3})+'
+        . '|[1-9](?:\x{20}\d{3}){2,}'
+        . '|[1-9]\x{20}000'
+        . ')(?![\d:])';
+
+    /**
      * @return list<NumberValue>
      */
     public static function extract(string $text, string $language = 'de'): array
@@ -85,6 +102,10 @@ final class DigitExtractor
         $rest = self::consume($rest, '/\b(' . implode('|', array_diff(array_keys($months), ['may'])) . ')\b/iu', static function (array $m) use (&$values, $months): void {
             $values[] = NumberValue::month($months[strtolower($m[1])], trim($m[0]));
         });
+        $rest = self::consume($rest, '/(-|minus\s+)?(' . self::SPACE_GROUPED . ')(?:\.(\d+))?/iu', static function (array $m) use (&$values): void {
+            $value = self::joined($m[2]) + (isset($m[3]) ? (float) ('0.' . $m[3]) : 0.0);
+            $values[] = NumberValue::number(($m[1] ?? '') !== '' ? -$value : $value, trim($m[0]));
+        });
         $rest = self::consume($rest, '/(-|minus\s+)?(\d+(?:\.\d+)?)\s*(billion|million|thousand)\b/iu', static function (array $m) use (&$values): void {
             $factor = EnglishNumberParser::SCALES[strtolower($m[3])];
             $value = (float) $m[2] * $factor;
@@ -104,6 +125,12 @@ final class DigitExtractor
         });
 
         return [$values, $rest];
+    }
+
+    /** "30 000" as a number, whichever kind of space is in it. */
+    private static function joined(string $digits): float
+    {
+        return (float) preg_replace('/\D+/u', '', $digits);
     }
 
     private static function to24(int $hour, string $marker): int
@@ -176,6 +203,12 @@ final class DigitExtractor
         // 6. Month name on its own: "Der September 2026".
         $rest = self::consume($rest, '/\b(' . $monthPattern . ')\b/iu', static function (array $m) use (&$values, $months): void {
             $values[] = NumberValue::month($months[mb_strtolower($m[1], 'UTF-8')] ?? 0, trim($m[0]));
+        });
+
+        // 6b. Thousands grouped by spaces: "30 000", "25 200,5".
+        $rest = self::consume($rest, '/(' . self::SIGN . ')?(' . self::SPACE_GROUPED . ')(?!\.\d)(?:,(\d+))?/iu', static function (array $m) use (&$values): void {
+            $value = self::joined($m[2]) + (isset($m[3]) ? (float) ('0.' . $m[3]) : 0.0);
+            $values[] = NumberValue::number(($m[1] ?? '') !== '' ? -$value : $value, trim($m[0]));
         });
 
         // 7. Digits with a magnitude word: "109 Millionen", "1,5 Milliarden",

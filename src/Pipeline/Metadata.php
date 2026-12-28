@@ -82,7 +82,7 @@ final class Metadata
 
         // The mail goes out only once editing, fact check and metadata are
         // all done; whichever finishes last sends it.
-        \Sonoquill\Notify\Notifier::maybeTextReady($episodeId);
+        \Sonoquill\Notify\Notifier::maybeTextReady($episodeId, Scheduler::HOOK_METADATA);
     }
 
     /**

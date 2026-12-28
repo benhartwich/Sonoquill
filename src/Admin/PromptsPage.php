@@ -49,6 +49,7 @@ final class PromptsPage
             'script'     => [__('Spoken script', 'sonoquill'), __('Turns the fact script into the text the voice speaks. The pronunciation dictionary list is appended automatically.', 'sonoquill')],
             'metadata'   => [__('Publication data', 'sonoquill'), __('Titles, descriptions, keywords, chapters and pronunciation candidates. The output format is fixed.', 'sonoquill')],
             'factcheck'  => [__('Fact check', 'sonoquill'), __('Compares the spoken script with the source for changed, missing and invented statements.', 'sonoquill')],
+            'sourcecheck' => [__('Source check', 'sonoquill'), __('Checks lasting facts in the spoken script with a web search and suggests corrections.', 'sonoquill')],
             'dictionary' => [__('Pronunciation dictionary', 'sonoquill'), __('Decides which terms get a pronunciation rule and suggests phonetic spellings.', 'sonoquill')],
         ];
     }

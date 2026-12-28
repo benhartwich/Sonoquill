@@ -29,6 +29,11 @@ final class Redigat
         try {
             $client = AnthropicClient::fromSettings('redigat');
             $system = PromptLoader::scriptSystemPrompt();
+            // The dictionary may gain rules while the batch is running (from the
+            // dictionary step of the previous version, or by hand). That must not
+            // turn the finished answer into an unknown one: the request is
+            // recognised by everything except the list of terms.
+            $identity = PromptLoader::scriptSystemPrompt(false);
             $source = (string) ($episode['source_text'] ?? '');
 
             if (trim($source) === '') {
@@ -57,7 +62,8 @@ final class Redigat
                 $vorlage,
                 // Thinking counts against max_tokens. Opus 5.5 thinks longer than
                 // Opus 5; 64,000 safely leaves room for the text.
-                ['output_config' => ['effort' => 'medium'], 'max_tokens' => 64000]
+                ['output_config' => ['effort' => 'medium'], 'max_tokens' => 64000],
+                $identity
             );
             $script = trim($response->text);
 
@@ -65,7 +71,23 @@ final class Redigat
             // The length of the spoken script is Anthropic output and only
             // becomes quota once a segment from it is synthesized —
             // otherwise it would appear twice on the bill.
-            EpisodeRepository::update($episodeId, ['script_text' => $script]);
+            //
+            // Everything that belonged to the previous version ends here: its
+            // confirmations, its fact check, its source check and the note that
+            // the mail has been sent. Otherwise a confirmation given for the old
+            // text would let the new one through, and nobody would be told that
+            // there is a new one.
+            EpisodeRepository::update($episodeId, [
+                'script_text'       => $script,
+                'diff_acknowledged' => '[]',
+                'factcheck_json'    => null,
+                'sourcecheck_json'  => null,
+                'text_notified_at'  => null,
+            ]);
+
+            // The answer has been used. Without this, "Repeat editing" would get
+            // the very same text back for a week.
+            \Sonoquill\Ai\BatchGate::forget($episodeId, 'redigat');
 
             EpisodeRepository::addCost($episodeId, $response->centsToBook());
 
@@ -78,9 +100,12 @@ final class Redigat
                 number_format_i18n($response->estimatedCents(), 2)
             ));
 
-            Gate::evaluate($episodeId);
+            Gate::evaluate($episodeId, true);
             Scheduler::queueMetadata($episodeId);
             Scheduler::queueFactCheck($episodeId);
+            if (SourceCheck::enabled()) {
+                Scheduler::queueSourceCheck($episodeId);
+            }
         } catch (\Sonoquill\Ai\PendingBatch) {
             // The response arrives as a batch; the step is triggered again afterwards.
             return;

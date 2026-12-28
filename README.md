@@ -8,7 +8,7 @@ Sonoquill grew out of the monthly sky-preview podcast of an astronomy club and i
 
 1. **Source → fact script.** Upload a DOCX or paste text, pick a post or page of the site, or plug in your own source (see *Sources* below).
 2. **Fact script → spoken script.** A language model (Anthropic Claude) rewrites the text for the ear: numbers as words, spoken transitions, a fixed opening and sign-off.
-3. **Checks before you approve.** A deterministic number gate compares every number, time and date of the source with the spoken script (German and English; off for other languages). A second model call looks for changed, missing or invented statements. Nothing blocking goes through unconfirmed.
+3. **Checks before you approve.** A deterministic number gate compares every number, time and date of the source with the spoken script (German and English; off for other languages). A second model call looks for changed, missing or invented statements. An optional source check looks up lasting facts on the web and suggests corrections with a link — it finds errors that are already in your source. Nothing blocking goes through unconfirmed.
 4. **Your approval.** You read, edit and approve the spoken script in WordPress. You get an e-mail when it is waiting.
 5. **Speech synthesis** with your ElevenLabs voice clone, segment by segment, with a pronunciation dictionary that grows with every episode. Single segments can be regenerated or re-recorded with your own voice (speech-to-speech).
 6. **Assembly.** Segments, pauses, opener, rotating music bridges between chapters, outro, chapter marks and a WebVTT transcript.
@@ -72,7 +72,7 @@ Actions:
 |---|---|---|
 | `sonoquill_register_sources` | — | first access to the sources |
 | `sonoquill_status_changed` | `int $id, string $old, string $new` | every status change (`EpisodeRepository::update`) |
-| `sonoquill_text_ready` | `int $id, string $status` | script, title and fact check are complete; once per script version |
+| `sonoquill_text_ready` | `int $id, string $status` | script, title and checks are complete; once per script version |
 | `sonoquill_text_approved` | `int $id, string $actor` | after the text approval |
 | `sonoquill_montage_done` | `int $id, string $relativePath` | end of the montage (path relative to the storage directory) |
 | `sonoquill_settings_sections` | `array $values` | settings page |
@@ -85,6 +85,7 @@ Filters:
 |---|---|
 | `sonoquill_model_for_step` | `string $model, string $step` (`redigat`, `metadaten`, `faktenpruefung`, `woerterbuch`, `research`) |
 | `sonoquill_model_rates` | `array $rates` model prefix => [input, output] USD per million tokens |
+| `sonoquill_source_check_searches` | `int $max` (web searches per source check, default 6) |
 | `sonoquill_use_batch` | `bool $use, int $episodeId, string $step` |
 | `sonoquill_music_for_episode` | `array $music` (opener, outro, trenner), `int $episodeId` |
 | `sonoquill_episode_slug` | `string $slug, array $episode` — only when the slug is first generated |

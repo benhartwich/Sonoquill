@@ -12,7 +12,9 @@ namespace Sonoquill\Numbers;
  * month name a second time.
  *
  * - erfunden:   The value appears in the spoken script but nowhere in the
- *               source. This is the hallucination case and always blocks.
+ *               source. This is the hallucination case. It blocks until a
+ *               person confirms that exactly this number has been checked —
+ *               otherwise an error in the source could never be corrected.
  * - fehlt:      The value appears in the source but nowhere in the spoken
  *               script. This also blocks, but can be deliberately
  *               overridden, e.g. when "152 Millionen" becomes
@@ -22,6 +24,13 @@ namespace Sonoquill\Numbers;
  */
 final class DiffResult
 {
+    /**
+     * Prefix of the key that confirms an invented number. A prefix of its
+     * own: a confirmation given for a missing 30 must never let an
+     * invented 30 through.
+     */
+    public const INVENTED_PREFIX = 'neu:';
+
     /**
      * @param list<DiffFinding> $invented
      * @param list<DiffFinding> $missing
@@ -54,15 +63,18 @@ final class DiffResult
      * Whether approval is still blocked once the given keys have been
      * deliberately acknowledged.
      *
-     * Invented numbers remain blocking. They are the one case the gate was
-     * built for, and nobody should be able to click them away by accident.
+     * Invented numbers need their own confirmation (INVENTED_PREFIX), one
+     * per number. They are the one case the gate was built for, and nobody
+     * should be able to click them away by accident.
      *
      * @param list<string> $acknowledged
      */
     public function isBlockingAfter(array $acknowledged): bool
     {
-        if ($this->invented !== []) {
-            return true;
+        foreach ($this->invented as $finding) {
+            if (!in_array(self::INVENTED_PREFIX . $finding->key, $acknowledged, true)) {
+                return true;
+            }
         }
 
         foreach (array_merge($this->missing, $this->changed) as $finding) {

@@ -890,3 +890,8 @@
 	.aaspf-panel { padding: 14px 16px; }
 	.aaspf-folgen .aaspf-schmal-weg { display: none; }
 }
+
+/* Wide tables scroll on their own on narrow screens. */
+.aaspf-tabelle-rollbar {
+	overflow-x: auto;
+}

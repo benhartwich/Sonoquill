@@ -146,6 +146,7 @@ final class SettingsPage
                 )),
                 self::selectRow('podcast_language', __('Podcast language', 'sonoquill'), $values, self::languageChoices($values), __('Determines the prompts and the number matching. Bundled prompts exist for German and English; for other languages the English prompts apply until you save your own (Prompts page or prompt directory, subfolder per language code). The number check only understands German and English figures.', 'sonoquill')),
                 self::checkboxRow('number_gate', __('Number check', 'sonoquill'), $values, __('Compare every figure in the spoken script with the source and lock approval on deviations. Only works for German and English; for other languages it is always off.', 'sonoquill')),
+                self::checkboxRow('source_check', __('Source check on the web', 'sonoquill'), $values, __('After editing, a model checks lasting facts in the script (quantities, years, names) with a web search. It finds errors that are already in your source text and suggests a correction with a link; nothing is changed without you. Costs extra per episode and uses the model for web research. Web search must be enabled for your organisation in the Claude Console.', 'sonoquill')),
                 self::textRow('podcast_host', __('Host', 'sonoquill'), $values, __('Whose voice reads as the clone. Appears in the AI notice ({host}) and in the greeting.', 'sonoquill')),
                 self::textRow('podcast_editor', __('Editor', 'sonoquill'), $values, __('Optional. Who writes the drafts; mentioned in the greeting ({editor}).', 'sonoquill')),
                 self::textRow('podcast_sign_off', __('Sign-off', 'sonoquill'), $values, __('Optional. A fixed farewell at the end of every episode ({sign_off}).', 'sonoquill')),
@@ -178,8 +179,8 @@ final class SettingsPage
             __('Editing the fact script into the spoken script.', 'sonoquill'),
             [
                 self::secretRow('anthropic_api_key', __('API key', 'sonoquill'), $values),
-                self::textRow('anthropic_model', __('Model', 'sonoquill'), $values, __('For extraction, script, editing, fact check, metadata and dictionary. Since 25.09.2026 claude-opus-5-5: better than Opus 5 and 20 % cheaper.', 'sonoquill')),
-                self::textRow('anthropic_model_research', __('Model for web research', 'sonoquill'), $values, __('Research is supplementary; claude-sonnet-5 costs less than half.', 'sonoquill')),
+                self::textRow('anthropic_model', __('Model', 'sonoquill'), $values, __('For the script, fact check, metadata and dictionary, unless a step has its own model below.', 'sonoquill')),
+                self::textRow('anthropic_model_research', __('Model for web research', 'sonoquill'), $values, __('For the source check on the web and for add-ons with web research.', 'sonoquill')),
                 self::textRow('anthropic_model_factcheck', __('Model for the fact check', 'sonoquill'), $values, __('Optional. Empty: the main model.', 'sonoquill')),
                 self::textRow('anthropic_model_metadata', __('Model for the metadata', 'sonoquill'), $values, __('Optional. Empty: the main model. Title, descriptions and chapters also work well with a smaller model.', 'sonoquill')),
                 self::textRow('anthropic_model_dictionary', __('Model for dictionary suggestions', 'sonoquill'), $values, __('Optional. Empty: the main model.', 'sonoquill')),

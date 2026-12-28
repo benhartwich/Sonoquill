@@ -51,6 +51,10 @@ final class Approval
             return self::fail(__('The text of this episode has already been approved.', 'sonoquill'));
         }
 
+        if ((string) $episode['status'] === EpisodeStatus::REDIGAT_RUNNING) {
+            return self::fail(__('A new version of the script is being written. It has to be finished before the text can be approved.', 'sonoquill'));
+        }
+
         if (trim((string) ($episode['script_text'] ?? '')) === '') {
             return self::fail(__('The episode has no spoken script yet.', 'sonoquill'));
         }

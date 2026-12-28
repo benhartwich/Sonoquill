@@ -29,15 +29,17 @@ final class PromptLoader
     /**
      * Prompt for the spoken script including the dictionary section, exactly as it is sent to the model.
      *
+     * @param bool $withDictionary Without the dictionary section the prompt only serves to recognise a request (see Redigat).
+     *
      * @throws AnthropicException
      */
-    public static function scriptSystemPrompt(): string
+    public static function scriptSystemPrompt(bool $withDictionary = true): string
     {
         $style = self::styleSection(Options::get('style_guide'), Options::get('podcast_concept'), Options::isGerman());
 
         return Prompts::get('script')
             . ($style !== '' ? "\n\n---\n\n" . $style : '')
-            . "\n\n---\n\n" . PronunciationDictionary::promptSection();
+            . ($withDictionary ? "\n\n---\n\n" . PronunciationDictionary::promptSection() : '');
     }
 
     /**

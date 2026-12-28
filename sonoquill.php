@@ -3,7 +3,7 @@
  * Plugin Name:       Sonoquill – AI Podcast Production
  * Plugin URI:        https://github.com/benhartwich/sonoquill
  * Description:       Turns a fact script, a post or a custom source into a finished podcast episode: speaking script via language model, number and fact checking, speech synthesis with your own voice clone, assembly, mastering and a Podlove draft — with two human approvals.
- * Version:           0.5.0
+ * Version:           0.6.0
  * Requires at least: 6.9
  * Requires PHP:      8.2
  * Author:            Benjamin Hartwich
@@ -20,11 +20,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AASPF_VERSION', '0.5.0');
+define('AASPF_VERSION', '0.6.0');
 define('AASPF_PLUGIN_FILE', __FILE__);
 define('AASPF_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AASPF_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('AASPF_DB_VERSION', '11');
+define('AASPF_DB_VERSION', '12');
 
 /**
  * Check the PHP version first, before the autoloader.

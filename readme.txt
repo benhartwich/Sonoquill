@@ -2,9 +2,9 @@
 Contributors: yoursql719
 Tags: podcast, text to speech, voice clone, podlove, auphonic
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.5.0
+Stable tag: 0.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Sonoquill grew out of the monthly sky-preview podcast of an astronomy club, wher
 
 1. **Source.** Upload a DOCX, paste text, or pick a post or page of your site. Developers can add their own sources through a hook.
 2. **Spoken script.** A language model (Anthropic Claude) rewrites the text for listening: numbers as words, spoken transitions, a fixed opening and sign-off. The prompts are editable, in German and English.
-3. **Checks.** A deterministic number check compares every number, time and date of the source with the spoken script. A second model call looks for changed, missing or invented statements.
+3. **Checks.** A deterministic number check compares every number, time and date of the source with the spoken script. A second model call looks for changed, missing or invented statements. An optional source check looks up lasting facts on the web and finds errors that are already in your source.
 4. **Your first approval.** You read and edit the script in the browser. An e-mail tells you when it is waiting.
 5. **Voice.** ElevenLabs speaks the script segment by segment with your voice clone. A pronunciation dictionary with phonetic (IPA) rules grows with every episode. Single passages can be re-recorded with your own voice.
 6. **Assembly.** Pauses, opener, rotating music bridges between chapters, outro, chapter marks and a WebVTT transcript — with ffmpeg on your server, or in plain PHP with Auphonic adding the music.
@@ -89,7 +89,7 @@ This plugin connects to the following services. Nothing is sent before you enter
 
 = Anthropic (Claude API) =
 
-Used to turn the fact script into a spoken script, to create title, descriptions and chapters, to check the spoken script against the source and to suggest pronunciation rules. Sent: the fact script, the spoken script, your prompts and the list of dictionary terms. Endpoint: api.anthropic.com.
+Used to turn the fact script into a spoken script, to create title, descriptions and chapters, to check the spoken script against the source and to suggest pronunciation rules. Sent: the fact script, the spoken script, your prompts and the list of dictionary terms. If you switch on the source check, or start it for an episode, the model also searches the web for statements from your script; Anthropic runs these searches and passes the search terms on to its search provider. Endpoint: api.anthropic.com.
 Terms: https://www.anthropic.com/legal/commercial-terms — Privacy: https://www.anthropic.com/legal/privacy
 
 = ElevenLabs =
@@ -103,6 +103,16 @@ Used to master the assembled episode and, without ffmpeg, to add opener, bridges
 Terms: https://auphonic.com/terms_of_service — Privacy: https://auphonic.com/privacy
 
 == Changelog ==
+
+= 0.6.0 =
+* New, opt-in: source check on the web. The number check and the fact check compare the script with your source, so an error in the source itself went unnoticed. A model now looks up lasting facts (quantities, years, names) and shows contradictions with a link and a suggested wording. You accept the suggestion or keep the text; nothing is changed on its own. Setting "Source check on the web", or per episode in the tab "Speech script". Own prompt "sourcecheck". Uses the model for web research and Anthropic's web search (about one US cent per search plus tokens; web search must be enabled in the Claude Console).
+* Number check: thousands grouped by a space ("30 000", also with a no-break or thin space) are read as one number. Before, the correct "dreißigtausend" was reported as invented.
+* Numbers that are not in the source can be confirmed one by one after you have checked them. Before, correcting an error of the source locked the approval for good.
+* Repeat editing: the episode shows at once that a new version is being written, the old one can no longer be approved by mistake, and an e-mail follows when the new one is ready. Confirmations and check results of the previous version no longer carry over.
+* Repeat editing: a pronunciation rule added in the meantime no longer causes a second, paid model call.
+* Batch API: an unusable answer (cut off, refused) is requested again instead of being read again for a week.
+* The version number in e-mails is now also counted on sites that do not run in German.
+* Prices for Claude Opus 5.6, Sonnet 5.6 and Fable 5.2. New installations start with Opus 5.6 and Sonnet 5.6; your settings stay as they are.
 
 = 0.5.0 =
 * Import interface for platforms: POST /wp-json/sonoquill/v1/import takes over podcast name, host, sign-off, language, concept, style, voice, model, pronunciation dictionary (ID and pinned version), Auphonic preset and the ElevenLabs, Anthropic and Auphonic credentials. Only for users with manage_options (application password); strict schema; settings that are not sent stay as they are; credentials are stored encrypted and never returned. Versioned and idempotent, logged without credentials; GET /wp-json/sonoquill/v1/import/status reports the state. Action sonoquill_settings_imported.

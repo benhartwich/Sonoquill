@@ -13,6 +13,7 @@ final class Scheduler
     public const HOOK_REDIGAT   = 'aaspf_redigat';
     public const HOOK_METADATA  = 'aaspf_metadaten';
     public const HOOK_FACTCHECK  = 'aaspf_faktenpruefung';
+    public const HOOK_SOURCECHECK = 'aaspf_quellenpruefung';
     public const HOOK_DICTIONARY = 'aaspf_woerterbuch';
     public const HOOK_SYNTHESIS = 'aaspf_synthese';
     public const HOOK_MONTAGE   = 'aaspf_montage';
@@ -25,6 +26,7 @@ final class Scheduler
         add_action(self::HOOK_REDIGAT, [Redigat::class, 'run'], 10, 1);
         add_action(self::HOOK_METADATA, [Metadata::class, 'run'], 10, 1);
         add_action(self::HOOK_FACTCHECK, [FactCheck::class, 'run'], 10, 1);
+        add_action(self::HOOK_SOURCECHECK, [SourceCheck::class, 'run'], 10, 1);
         add_action(self::HOOK_DICTIONARY, [DictionaryUpdate::class, 'run'], 10, 1);
         add_action(self::HOOK_SYNTHESIS, [Synthesis::class, 'run'], 10, 1);
         add_action(self::HOOK_MONTAGE, [Montage::class, 'run'], 10, 1);
@@ -75,6 +77,18 @@ final class Scheduler
         return self::queue(self::HOOK_FACTCHECK, $episodeId);
     }
 
+    public static function queueSourceCheck(int $episodeId): bool
+    {
+        return self::queue(self::HOOK_SOURCECHECK, $episodeId);
+    }
+
+    /** Is this step waiting in the queue or running for the episode? */
+    public static function isQueued(string $hook, int $episodeId): bool
+    {
+        return function_exists('as_has_scheduled_action')
+            && (bool) as_has_scheduled_action($hook, [$episodeId], JobScheduler::GROUP);
+    }
+
     public static function queueDictionary(int $episodeId): bool
     {
         return self::queue(self::HOOK_DICTIONARY, $episodeId);
@@ -122,9 +136,20 @@ final class Scheduler
         return self::queue(self::HOOK_MONTAGE, $episodeId);
     }
 
+    /**
+     * The state changes right away, not only when the job starts: until then
+     * the episode view would go on asking for the approval of the old text,
+     * as if the click had had no effect.
+     */
     public static function queueRedigat(int $episodeId): bool
     {
-        return self::queue(self::HOOK_REDIGAT, $episodeId);
+        if (!self::queue(self::HOOK_REDIGAT, $episodeId)) {
+            return false;
+        }
+
+        \Sonoquill\Db\EpisodeRepository::update($episodeId, ['status' => \Sonoquill\Db\EpisodeStatus::REDIGAT_RUNNING]);
+
+        return true;
     }
 
     public static function queueMetadata(int $episodeId): bool

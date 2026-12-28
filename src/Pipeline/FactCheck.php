@@ -52,8 +52,14 @@ final class FactCheck
                 static fn ($f): bool => is_array($f)
             ));
 
+            // The findings are numbered. A confirmation given for number 0 of an
+            // earlier check does not apply to number 0 of this one.
             EpisodeRepository::update($episodeId, [
-                'factcheck_json' => (string) wp_json_encode($findings),
+                'factcheck_json'    => (string) wp_json_encode($findings),
+                'diff_acknowledged' => (string) wp_json_encode(array_values(array_filter(
+                    EpisodeRepository::decodeList((EpisodeRepository::find($episodeId) ?? [])['diff_acknowledged'] ?? null),
+                    static fn ($key): bool => is_string($key) && !str_starts_with($key, 'fakt:')
+                ))),
             ]);
 
             $severe = count(array_filter(
@@ -82,7 +88,7 @@ final class FactCheck
 
         // The mail is only sent once the edited script, the fact check and the
         // metadata are all done; whichever finishes last sends it.
-        \Sonoquill\Notify\Notifier::maybeTextReady($episodeId);
+        \Sonoquill\Notify\Notifier::maybeTextReady($episodeId, Scheduler::HOOK_FACTCHECK);
     }
 
     /**

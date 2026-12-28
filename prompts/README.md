@@ -7,6 +7,7 @@ One file per prompt and language:
 | `script.md` | fact script → spoken script (the pronunciation dictionary list is appended automatically) |
 | `metadata.md` | title, descriptions, keywords, chapters, pronunciation candidates |
 | `factcheck.md` | comparing the spoken script with the source |
+| `sourcecheck.md` | looking up lasting facts of the spoken script on the web |
 | `dictionary.md` | deciding on pronunciation rules and suggesting IPA |
 
 Placeholders filled from the settings: `{podcast}`, `{host}`, `{editor}`, `{sign_off}` (an em dash when empty).

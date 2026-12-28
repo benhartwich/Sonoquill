@@ -34,6 +34,7 @@ final class AnthropicClient
         'metadaten'      => 'anthropic_model_metadata',
         'woerterbuch'    => 'anthropic_model_dictionary',
         'research'       => 'anthropic_model_research',
+        'quellenpruefung' => 'anthropic_model_research',
     ];
 
     /**
@@ -41,7 +42,7 @@ final class AnthropicClient
      * otherwise the main model — then the filter `sonoquill_model_for_step`.
      *
      * Steps used by the core: redigat, metadaten, faktenpruefung,
-     * woerterbuch; research for add-ons with web research. null or '' means
+     * woerterbuch, quellenpruefung; research for add-ons with web research. null or '' means
      * no particular step.
      */
     public static function modelForStep(?string $step = null): string
@@ -58,7 +59,7 @@ final class AnthropicClient
          * Filter: the model used for one pipeline step.
          *
          * @param string $model Model ID from the settings.
-         * @param string $step  Step name (redigat, metadaten, faktenpruefung, woerterbuch, research) or ''.
+         * @param string $step  Step name (redigat, metadaten, faktenpruefung, woerterbuch, quellenpruefung, research) or ''.
          */
         return trim((string) apply_filters('sonoquill_model_for_step', $model, $step));
     }
@@ -377,6 +378,12 @@ final class AnthropicClient
                 (int) ($decoded['usage']['output_tokens'] ?? 0),
                 (int) ($decoded['usage']['output_tokens_details']['thinking_tokens'] ?? 0)
             ));
+        }
+
+        // Since the 5.6 models: the answer does not match the requested format
+        // and must not be used, although it arrives with HTTP 200.
+        if ($stopReason === 'schema_enforcement_failed') {
+            throw new AnthropicException(__('The response did not match the requested format. Please try again.', 'sonoquill'));
         }
 
         $text = '';

@@ -5,6 +5,8 @@ namespace Sonoquill\Admin;
 
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only navigation parameters of admin screens.
 
+use Sonoquill\Numbers\DiffResult;
+use Sonoquill\Pipeline\SourceCheck;
 use Sonoquill\Db\EpisodeRepository;
 use Sonoquill\Db\EpisodeStatus;
 use Sonoquill\Admin\DictionaryController;
@@ -258,6 +260,7 @@ final class EpisodesPage
             $status = (string) $episode['status'];
             self::renderPipelineActions($id, $status, (string) ($episode['script_text'] ?? ''));
             self::renderGate($episode);
+            self::renderSourceCheck($episode);
             self::renderFactCheck($episode);
             self::renderScriptForm($episode);
             if (trim((string) ($episode['script_text'] ?? '')) === '' && trim((string) ($episode['source_text'] ?? '')) !== '') {
@@ -410,7 +413,11 @@ final class EpisodesPage
             case Workflow::SKRIPT:
                 if (!$human) {
                     echo '<h2 id="aaspf-jetzt-titel">' . esc_html__('The speech script is being written', 'sonoquill') . '</h2>';
-                    echo '<p>' . esc_html__('Editing, number diff, fact check and publishing data run in the background, a few minutes in total.', 'sonoquill') . '</p>';
+                    $batch = \Sonoquill\Ai\BatchGate::pendingFor($id);
+                    echo '<p>' . esc_html($batch !== null
+                        /* translators: %s: human-readable time span */
+                        ? sprintf(__('The request has been with Anthropic for %s as a batch; the result usually arrives within an hour. The checks then run on their own.', 'sonoquill'), human_time_diff($batch['seit']))
+                        : __('Editing, number diff, fact check and publishing data run in the background, a few minutes in total.', 'sonoquill')) . '</p>';
                 } else {
                     echo '<h2 id="aaspf-jetzt-titel">' . esc_html__('Create speech script', 'sonoquill') . '</h2>';
                     echo '<p>' . esc_html__('The fact script is turned into the speech script; then the number diff and fact check review it.', 'sonoquill') . '</p>';
@@ -543,7 +550,12 @@ final class EpisodesPage
         $diff = EpisodeRepository::decodeMap($episode['diff_json'] ?? null);
         $items = [];
 
-        $invented = count((array) ($diff['erfunden'] ?? []));
+        $invented = 0;
+        foreach ((array) ($diff['erfunden'] ?? []) as $finding) {
+            if (!in_array(DiffResult::INVENTED_PREFIX . ($finding['key'] ?? ''), $acknowledged, true)) {
+                $invented++;
+            }
+        }
         $openDiff = 0;
         foreach (['fehlt', 'geaendert'] as $bucket) {
             foreach ((array) ($diff[$bucket] ?? []) as $finding) {
@@ -558,9 +570,9 @@ final class EpisodesPage
         ));
 
         $items[] = $invented + $openDiff + $guardBlocks === 0
-            ? ['ok', __('Number diff', 'sonoquill'), __('nothing invented, nothing missing', 'sonoquill')]
-            /* translators: 1: number of invented numbers, 2: number of open discrepancies */
-            : ['fail', __('Number diff', 'sonoquill'), sprintf(__('%1$d invented, %2$d open', 'sonoquill'), $invented, $openDiff + $guardBlocks)];
+            ? ['ok', __('Number diff', 'sonoquill'), __('nothing open', 'sonoquill')]
+            /* translators: 1: number of numbers that are not in the source, 2: number of other open discrepancies */
+            : ['fail', __('Number diff', 'sonoquill'), sprintf(__('%1$d not in the source, %2$d other open', 'sonoquill'), $invented, $openDiff + $guardBlocks)];
 
         if (($episode['factcheck_json'] ?? null) === null) {
             $items[] = ['warn', __('Fact check', 'sonoquill'), __('still running', 'sonoquill')];
@@ -572,6 +584,18 @@ final class EpisodesPage
                 ? ['ok', __('Fact check', 'sonoquill'), $total === 0 ? __('no findings', 'sonoquill') : sprintf(__('%d notes, none open', 'sonoquill'), $total)]
                 /* translators: %d: number of open serious findings */
                 : ['fail', __('Fact check', 'sonoquill'), sprintf(__('%d serious, open', 'sonoquill'), count($openFacts))];
+        }
+
+        if (($episode['sourcecheck_json'] ?? null) !== null) {
+            $openSources = array_diff(SourceCheck::blockingKeys($episode), $acknowledged);
+            $items[] = match (true) {
+                SourceCheck::failure($episode) !== '' => ['warn', __('Source check', 'sonoquill'), __('could not be carried out', 'sonoquill')],
+                /* translators: %d: number of statements contradicted by external sources */
+                $openSources !== [] => ['fail', __('Source check', 'sonoquill'), sprintf(__('%d statements contradicted, open', 'sonoquill'), count($openSources))],
+                default => ['ok', __('Source check', 'sonoquill'), __('nothing open', 'sonoquill')],
+            };
+        } elseif (\Sonoquill\Pipeline\Scheduler::isQueued(\Sonoquill\Pipeline\Scheduler::HOOK_SOURCECHECK, (int) $episode['id'])) {
+            $items[] = ['warn', __('Source check', 'sonoquill'), __('still running', 'sonoquill')];
         }
 
         foreach (\Sonoquill\Source\Sources::forEpisode($episode)->checklist($episode, $acknowledged) as $item) {
@@ -624,8 +648,7 @@ final class EpisodesPage
             self::figure(__('Checks', 'sonoquill'), '—', __('after editing', 'sonoquill'));
         } else {
             $acknowledged = EpisodeRepository::decodeList($episode['diff_acknowledged'] ?? null);
-            $open = count(array_diff(Gate::acknowledgeableKeys((int) $episode['id']), $acknowledged))
-                + count((array) (EpisodeRepository::decodeMap($episode['diff_json'] ?? null)['erfunden'] ?? []));
+            $open = count(array_diff(Gate::acknowledgeableKeys((int) $episode['id']), $acknowledged));
             self::figure(
                 __('Checks', 'sonoquill'),
                 /* translators: %d: number of open check items */
@@ -771,7 +794,11 @@ final class EpisodesPage
         }
 
         if ($status === EpisodeStatus::REDIGAT_RUNNING) {
-            echo '<div class="notice notice-info inline"><p>' . esc_html__('Editing is running in the background. Reload the page now and then.', 'sonoquill') . '</p></div>';
+            echo '<div class="notice notice-info inline"><p>' . esc_html($script === ''
+                ? __('Editing is running in the background. The page updates itself.', 'sonoquill')
+                : __('A new version is being written in the background. Below is the previous one; it can be edited or approved again only once the new one is finished. The page updates itself, and an e-mail follows if the episode runs automatically.', 'sonoquill')) . '</p></div>';
+
+            return;
         }
 
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
@@ -820,15 +847,17 @@ final class EpisodesPage
 
         $diff = EpisodeRepository::decodeMap($episode['diff_json'] ?? null);
 
-        self::renderBucket(
-            __('Invented numbers', 'sonoquill'),
-            __('Present in the speech script but not in the source text. This discrepancy cannot be acknowledged — it must be fixed in the text.', 'sonoquill'),
-            (array) ($diff['erfunden'] ?? []),
-            false,
-            []
-        );
-
         $acknowledged = EpisodeRepository::decodeList($episode['diff_acknowledged'] ?? null);
+
+        self::renderBucket(
+            __('Numbers not in the source', 'sonoquill'),
+            __('Present in the speech script but not in the source text. Either the model invented them — then correct the text — or you corrected an error of the source. Only tick a number if you have checked it yourself.', 'sonoquill'),
+            (array) ($diff['erfunden'] ?? []),
+            true,
+            $acknowledged,
+            DiffResult::INVENTED_PREFIX,
+            __('checked by me', 'sonoquill')
+        );
 
         self::renderBucket(
             __('Changed numbers', 'sonoquill'),
@@ -845,6 +874,11 @@ final class EpisodesPage
             true,
             $acknowledged
         );
+
+        if ((string) $episode['status'] !== EpisodeStatus::REDIGAT_RUNNING
+            && (($diff['erfunden'] ?? []) !== [] || ($diff['geaendert'] ?? []) !== [] || ($diff['fehlt'] ?? []) !== [])) {
+            self::renderSaveShortcut();
+        }
 
         self::renderBucket(
             __('Differing frequency', 'sonoquill'),
@@ -864,7 +898,7 @@ final class EpisodesPage
      * @param array<int,array<string,mixed>> $findings
      * @param list<string>                   $acknowledged
      */
-    private static function renderBucket(string $title, string $description, array $findings, bool $acknowledgeable, array $acknowledged): void
+    private static function renderBucket(string $title, string $description, array $findings, bool $acknowledgeable, array $acknowledged, string $keyPrefix = '', string $column = ''): void
     {
         if ($findings === []) {
             return;
@@ -878,12 +912,12 @@ final class EpisodesPage
         echo '<th scope="col">' . esc_html__('Script', 'sonoquill') . '</th>';
         echo '<th scope="col">' . esc_html__('Location', 'sonoquill') . '</th>';
         if ($acknowledgeable) {
-            echo '<th scope="col">' . esc_html__('acknowledged', 'sonoquill') . '</th>';
+            echo '<th scope="col">' . esc_html($column !== '' ? $column : __('acknowledged', 'sonoquill')) . '</th>';
         }
         echo '</tr></thead><tbody>';
 
         foreach ($findings as $finding) {
-            $key = (string) ($finding['key'] ?? '');
+            $key = $keyPrefix . (string) ($finding['key'] ?? '');
             $counterpart = (string) ($finding['counterpart'] ?? '');
 
             echo '<tr>';
@@ -898,7 +932,8 @@ final class EpisodesPage
             echo '<td><code>' . esc_html((string) ($finding['context'] ?? '')) . '</code></td>';
 
             if ($acknowledgeable) {
-                echo '<td><input type="checkbox" form="aaspf-script-form" name="acknowledged[]" value="' . esc_attr($key) . '"';
+                echo '<td><input type="checkbox" form="aaspf-script-form" name="acknowledged[]" value="' . esc_attr($key) . '" aria-label="'
+                    . esc_attr(sprintf('%s: %s', $column !== '' ? $column : __('acknowledged', 'sonoquill'), (string) ($finding['label'] ?? ''))) . '"';
                 echo checked(in_array($key, $acknowledged, true), true, false) . '></td>';
             }
 
@@ -906,6 +941,111 @@ final class EpisodesPage
         }
 
         echo '</tbody></table>';
+    }
+
+    /**
+     * The confirmations belong to the form further down, below the whole
+     * script. A second button right next to them saves the way there.
+     */
+    private static function renderSaveShortcut(): void
+    {
+        echo '<p><button type="submit" form="aaspf-script-form" class="button">'
+            . esc_html__('Save and check speech script', 'sonoquill') . '</button></p>';
+    }
+
+    /**
+     * What external sources say about the text.
+     *
+     * @param array<string,mixed> $episode
+     */
+    private static function renderSourceCheck(array $episode): void
+    {
+        $id = (int) $episode['id'];
+        $script = (string) ($episode['script_text'] ?? '');
+        $running = (string) $episode['status'] === EpisodeStatus::REDIGAT_RUNNING;
+        if (trim($script) === '' || $running) {
+            return;
+        }
+
+        $queued = \Sonoquill\Pipeline\Scheduler::isQueued(\Sonoquill\Pipeline\Scheduler::HOOK_SOURCECHECK, $id);
+        $checked = ($episode['sourcecheck_json'] ?? null) !== null;
+
+        echo '<h3>' . esc_html__('Source check on the web', 'sonoquill') . '</h3>';
+
+        if ($queued) {
+            echo '<p class="aaspf-status aaspf-status-warn">' . esc_html__('Still running. Reload the page in a few minutes.', 'sonoquill') . '</p>';
+
+            return;
+        }
+
+        $findings = SourceCheck::findings($episode);
+        $failure = SourceCheck::failure($episode);
+
+        if ($failure !== '') {
+            echo '<p class="aaspf-status aaspf-status-warn">' . esc_html(__('Could not be carried out: ', 'sonoquill') . $failure) . '</p>';
+        } elseif ($checked && $findings === []) {
+            echo '<p class="aaspf-status aaspf-status-ok">' . esc_html__('No statement was contradicted by the sources found. Only a selection of the statements is checked.', 'sonoquill') . '</p>';
+        } elseif (!$checked) {
+            echo '<p class="description">' . esc_html__('The other checks compare the script only with your source text. This one looks up lasting facts on the web and so also finds errors in the source text.', 'sonoquill') . '</p>';
+        }
+
+        if ($findings !== []) {
+            $acknowledged = EpisodeRepository::decodeList($episode['diff_acknowledged'] ?? null);
+
+            echo '<p class="description">' . esc_html__('External sources contradict these statements. Open the link and decide: accept the suggestion, or keep the text. The choice applies when you save the script.', 'sonoquill') . '</p>';
+            echo '<div class="aaspf-tabelle-rollbar"><table class="widefat striped"><thead><tr>';
+            foreach ([
+                __('In the speech script', 'sonoquill'),
+                __('According to the source', 'sonoquill'),
+                __('Suggestion', 'sonoquill'),
+                __('Decision', 'sonoquill'),
+            ] as $head) {
+                echo '<th scope="col">' . esc_html($head) . '</th>';
+            }
+            echo '</tr></thead><tbody>';
+
+            foreach ($findings as $finding) {
+                $key = (string) ($finding['key'] ?? '');
+                $serious = ($finding['schwere'] ?? '') === 'hoch';
+                $title = (string) ($finding['quelle_titel'] ?? '');
+
+                echo '<tr>';
+                echo '<td><span class="aaspf-status aaspf-status-' . ($serious ? 'fail' : 'skip') . '"><strong>' . esc_html((string) ($finding['wert_skript'] ?? '')) . '</strong></span>';
+                echo '<p class="description">' . esc_html((string) ($finding['stelle'] ?? '')) . '</p></td>';
+                echo '<td><strong>' . esc_html((string) ($finding['wert_quelle'] ?? '')) . '</strong>';
+                echo '<p class="description">' . esc_html((string) ($finding['begruendung'] ?? '')) . '</p>';
+                echo '<a href="' . esc_url((string) ($finding['quelle_url'] ?? '')) . '" target="_blank" rel="noopener noreferrer">'
+                    . esc_html($title !== '' ? $title : (string) ($finding['quelle_url'] ?? '')) . '</a></td>';
+                echo '<td>' . esc_html((string) ($finding['vorschlag'] ?? '') !== '' ? (string) $finding['vorschlag'] : '—') . '</td>';
+                echo '<td>';
+                if (!SourceCheck::isOpenIn($finding, $script)) {
+                    echo '<span class="aaspf-status aaspf-status-ok">' . esc_html__('changed in the text', 'sonoquill') . '</span>';
+                } else {
+                    if (($finding['vorschlag'] ?? '') !== '') {
+                        echo '<p><label><input type="checkbox" form="aaspf-script-form" name="uebernehmen[]" value="' . esc_attr($key) . '"> '
+                            . esc_html__('accept suggestion', 'sonoquill') . '</label></p>';
+                    }
+                    if ($serious) {
+                        echo '<p><label><input type="checkbox" form="aaspf-script-form" name="acknowledged[]" value="' . esc_attr($key) . '"'
+                            . checked(in_array($key, $acknowledged, true), true, false) . '> '
+                            . esc_html__('checked, keep the text', 'sonoquill') . '</label></p>';
+                    }
+                }
+                echo '</td></tr>';
+            }
+
+            echo '</tbody></table></div>';
+            self::renderSaveShortcut();
+        }
+
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+        wp_nonce_field(EpisodeActions::ACTION_SOURCECHECK);
+        echo '<input type="hidden" name="action" value="' . esc_attr(EpisodeActions::ACTION_SOURCECHECK) . '">';
+        echo '<input type="hidden" name="episode" value="' . esc_attr((string) $id) . '">';
+        echo '<p>';
+        submit_button($checked ? __('Repeat source check', 'sonoquill') : __('Check against web sources', 'sonoquill'), 'secondary', 'submit', false);
+        echo ' <span class="description">' . esc_html__('Uses the web search of the model and costs extra. Save changes to the text first.', 'sonoquill') . '</span></p>';
+        echo '</form>';
     }
 
     /**
@@ -921,6 +1061,12 @@ final class EpisodesPage
         }
 
         echo '<h3>' . esc_html__('Fact check', 'sonoquill') . '</h3>';
+
+        if (($episode['factcheck_json'] ?? null) === null) {
+            echo '<p class="aaspf-status aaspf-status-warn">' . esc_html__('There is no result for this version of the text yet.', 'sonoquill') . '</p>';
+
+            return;
+        }
 
         if ($findings === []) {
             echo '<p class="aaspf-status aaspf-status-ok">' . esc_html__('No content discrepancies found.', 'sonoquill') . '</p>';
@@ -990,6 +1136,13 @@ final class EpisodesPage
             return;
         }
 
+        if ((string) $episode['status'] === EpisodeStatus::REDIGAT_RUNNING) {
+            echo '<h3>' . esc_html__('Previous version', 'sonoquill') . '</h3>';
+            echo '<pre class="aaspf-vorlage">' . esc_html($script) . '</pre>';
+
+            return;
+        }
+
         echo '<h3>' . esc_html__('Edit text', 'sonoquill') . '</h3>';
         echo '<form id="aaspf-script-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field(EpisodeActions::ACTION_SAVE_SCRIPT);
@@ -1027,8 +1180,11 @@ final class EpisodesPage
             return;
         }
 
-        $blocked = $status === EpisodeStatus::GATE_FAILED;
+        if ($status === EpisodeStatus::REDIGAT_RUNNING) {
+            return;
+        }
 
+        $blocked = $status === EpisodeStatus::GATE_FAILED;
 
         if ($blocked) {
             echo '<p class="aaspf-status aaspf-status-fail">' . esc_html__('Locked while discrepancies are open. Correct the text, or acknowledge the overridable discrepancies and save.', 'sonoquill') . '</p>';

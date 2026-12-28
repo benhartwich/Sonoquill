@@ -18,16 +18,19 @@ final class Pricing
 {
     /**
      * Model prefix => [input, output] in US dollars per million tokens, as
-     * published on 06.10.2026. Haiku 5.5: the price for prompts up to 100K
+     * published on 28.12.2026. Haiku 5.5: the price for prompts up to 100K
      * tokens (longer ones cost five times as much).
      *
      * @var array<string,array{0:float,1:float}>
      */
     private const RATES = [
+        'claude-fable-5-2'  => [8.0, 40.0],
         'claude-fable-5-1'  => [10.0, 50.0],
         'claude-fable-5'    => [10.0, 50.0],
+        'claude-opus-5-6'   => [4.0, 20.0],
         'claude-opus-5-5'   => [4.0, 20.0],
         'claude-opus-5'     => [5.0, 25.0],
+        'claude-sonnet-5-6' => [2.0, 10.0],
         'claude-sonnet-5-5' => [2.0, 10.0],
         'claude-sonnet-5'   => [2.0, 10.0],
         'claude-haiku-5-5'  => [0.1, 0.5],

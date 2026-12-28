@@ -23,9 +23,13 @@ final class Gate
     /**
      * Re-evaluates the episode and persists the result.
      *
+     * @param bool $afterEdit Called by the edit itself once its script is stored. Everyone else must not
+     *                        end the state "edit running" — a fact check of the previous version may still
+     *                        come in while the new one is being written.
+     *
      * @return array{blocking:bool,diff:array<string,mixed>,guard:list<array<string,mixed>>}
      */
-    public static function evaluate(int $episodeId): array
+    public static function evaluate(int $episodeId, bool $afterEdit = false): array
     {
         $episode = EpisodeRepository::find($episodeId);
         if ($episode === null) {
@@ -57,10 +61,27 @@ final class Gate
         // whether the spoken script faithfully reproduces an unsupported number.
         $openEvidence = array_diff(self::sourceKeys($episode), $acknowledged);
 
+        // An approval that has already been granted is not silently revoked —
+        // and a state beyond text approval even less so. Only if something
+        // actually blocks does the episode go back.
+        $current = (string) $episode['status'];
+        $afterApproval = in_array($current, [
+            EpisodeStatus::TEXT_APPROVED,
+            EpisodeStatus::PRODUCING,
+            EpisodeStatus::AWAITING_AUDIO,
+            EpisodeStatus::DONE,
+        ], true);
+
+        // Statements that external sources contradict (SourceCheck). For an
+        // episode that has been approved, even published, they are information:
+        // looking something up afterwards must not undo the approval.
+        $openSources = $afterApproval ? [] : array_diff(SourceCheck::blockingKeys($episode), $acknowledged);
+
         $blocking = $diff->isBlockingAfter($acknowledged)
             || ScriptGuard::isBlocking($script)
             || $openFacts !== []
-            || $openEvidence !== [];
+            || $openEvidence !== []
+            || $openSources !== [];
 
         $diffArray = $diff->toArray();
         if ($gateOff !== '') {
@@ -73,18 +94,9 @@ final class Gate
             'guard_json' => (string) wp_json_encode($guard),
         ];
 
-        // An approval that has already been granted is not silently revoked —
-        // and a state beyond text approval even less so. Only if something
-        // actually blocks does the episode go back.
-        $current = (string) $episode['status'];
-        $afterApproval = in_array($current, [
-            EpisodeStatus::TEXT_APPROVED,
-            EpisodeStatus::PRODUCING,
-            EpisodeStatus::AWAITING_AUDIO,
-            EpisodeStatus::DONE,
-        ], true);
-
-        if ($blocking) {
+        if ($current === EpisodeStatus::REDIGAT_RUNNING && !$afterEdit) {
+            // The edit sets the state when it is done.
+        } elseif ($blocking) {
             $fields['status'] = EpisodeStatus::GATE_FAILED;
         } elseif (!$afterApproval) {
             $fields['status'] = EpisodeStatus::AWAITING_TEXT;
@@ -98,6 +110,7 @@ final class Gate
             'guard'       => $guard,
             'offene_fakten' => array_values($openFacts),
             'offene_belege' => array_values($openEvidence),
+            'offene_quellen' => array_values($openSources),
         ];
     }
 
@@ -161,8 +174,8 @@ final class Gate
     }
 
     /**
-     * All keys that can be overridden — invented numbers are deliberately
-     * not among them.
+     * All keys that can be confirmed. Invented numbers are listed under
+     * their own prefix, see DiffResult::INVENTED_PREFIX.
      *
      * @return list<string>
      */
@@ -176,14 +189,14 @@ final class Gate
         $diff = EpisodeRepository::decodeMap($episode['diff_json'] ?? null);
         $keys = [];
 
-        foreach (['fehlt', 'geaendert'] as $bucket) {
+        foreach (['erfunden' => DiffResult::INVENTED_PREFIX, 'fehlt' => '', 'geaendert' => ''] as $bucket => $prefix) {
             foreach ((array) ($diff[$bucket] ?? []) as $finding) {
                 if (isset($finding['key'])) {
-                    $keys[] = (string) $finding['key'];
+                    $keys[] = $prefix . (string) $finding['key'];
                 }
             }
         }
 
-        return array_merge($keys, FactCheck::blockingKeys($episodeId), self::sourceKeys($episode));
+        return array_merge($keys, FactCheck::blockingKeys($episodeId), self::sourceKeys($episode), SourceCheck::blockingKeys($episode));
     }
 }

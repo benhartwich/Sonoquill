@@ -31,6 +31,9 @@ namespace Sonoquill\Tests {
         /** @var list<array{0:string,1:array<int,mixed>}> Jobs passed to as_schedule_single_action(). */
         public static array $scheduled = [];
 
+        /** @var list<array{0:string,1:array<int,mixed>}> What as_has_scheduled_action() reports as waiting or running. */
+        public static array $queued = [];
+
         /** Base directory returned by wp_upload_dir(). */
         public static string $uploads = '';
 
@@ -43,6 +46,7 @@ namespace Sonoquill\Tests {
             self::$http = null;
             self::$mails = [];
             self::$scheduled = [];
+            self::$queued = [];
             self::$uploads = sys_get_temp_dir() . '/sonoquill-uploads-' . getmypid();
             $GLOBALS['wpdb'] = new FakeWpdb();
         }
@@ -145,6 +149,15 @@ namespace Sonoquill\Tests {
 
         public function get_col(string $query): array
         {
+            if (preg_match("/SELECT option_name FROM \\S+ WHERE option_name LIKE '(.*)%'/", $query, $m) === 1) {
+                $prefix = stripcslashes($m[1]);
+
+                return array_values(array_filter(
+                    array_map('strval', array_keys(Wp::$options)),
+                    static fn (string $name): bool => str_starts_with($name, $prefix)
+                ));
+            }
+
             return [];
         }
 
@@ -379,6 +392,12 @@ namespace {
             return 'test-salt-' . $scheme;
         }
     }
+    if (!function_exists('get_bloginfo')) {
+        function get_bloginfo(string $show = ''): string
+        {
+            return 'Test site';
+        }
+    }
     if (!function_exists('home_url')) {
         function home_url(string $path = ''): string
         {
@@ -498,6 +517,12 @@ namespace {
             Wp::$scheduled[] = [$hook, $args];
 
             return count(Wp::$scheduled);
+        }
+    }
+    if (!function_exists('as_has_scheduled_action')) {
+        function as_has_scheduled_action(string $hook, array $args = [], string $group = ''): bool
+        {
+            return in_array([$hook, $args], Wp::$queued, true);
         }
     }
     if (!function_exists('wp_upload_dir')) {

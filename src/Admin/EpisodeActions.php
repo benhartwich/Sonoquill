@@ -7,6 +7,8 @@ namespace Sonoquill\Admin;
 // phpcs:disable WordPress.Security.NonceVerification.Missing -- Every handler verifies its nonce first (guard() / check_ajax_referer()).
 // phpcs:disable WordPress.WP.AlternativeFunctions.unlink_unlink -- Removing files in the plugin's own storage directory.
 
+use Sonoquill\Numbers\DiffResult;
+use Sonoquill\Pipeline\SourceCheck;
 use Sonoquill\Db\EpisodeRepository;
 use Sonoquill\Db\EpisodeStatus;
 use Sonoquill\Pipeline\Gate;
@@ -28,6 +30,7 @@ final class EpisodeActions
     public const ACTION_CREATE      = 'aaspf_episode_create';
     public const ACTION_FROM_POST   = 'aaspf_episode_from_post';
     public const ACTION_REDIGAT     = 'aaspf_episode_redigat';
+    public const ACTION_SOURCECHECK = 'aaspf_episode_sourcecheck';
     public const ACTION_SAVE_SCRIPT = 'aaspf_episode_save_script';
     public const ACTION_APPROVE     = 'aaspf_episode_approve';
     public const ACTION_DELETE      = 'aaspf_episode_delete';
@@ -50,6 +53,7 @@ final class EpisodeActions
             self::ACTION_CREATE      => 'handleCreate',
             self::ACTION_FROM_POST   => 'handleFromPost',
             self::ACTION_REDIGAT     => 'handleRedigat',
+            self::ACTION_SOURCECHECK => 'handleSourceCheck',
             self::ACTION_SAVE_SCRIPT => 'handleSaveScript',
             self::ACTION_APPROVE     => 'handleApprove',
             self::ACTION_DELETE      => 'handleDelete',
@@ -154,10 +158,32 @@ final class EpisodeActions
         self::back($id);
     }
 
+    public static function handleSourceCheck(): void
+    {
+        self::guard(self::ACTION_SOURCECHECK);
+        $id = self::episodeId();
+
+        if (PipelineScheduler::queueSourceCheck($id)) {
+            EpisodeRepository::update($id, ['sourcecheck_json' => null]);
+            self::notice('success', __('The source check is scheduled and takes a few minutes in the background.', 'sonoquill'));
+        } else {
+            self::notice('error', __('The job was not accepted by Action Scheduler.', 'sonoquill'));
+        }
+
+        self::back($id);
+    }
+
     public static function handleSaveScript(): void
     {
         self::guard(self::ACTION_SAVE_SCRIPT);
         $id = self::episodeId();
+
+        $episode = EpisodeRepository::find($id) ?? [];
+        if (($episode['status'] ?? '') === EpisodeStatus::REDIGAT_RUNNING) {
+            // Also reached from a page that was opened before the edit started.
+            self::notice('error', __('Not saved: a new version of the script is being written and would overwrite your changes. Edit the text once it is finished.', 'sonoquill'));
+            self::back($id);
+        }
 
         // Allowlist sanitiser: plain text plus the <break> tags the speech
         // synthesis needs (see Sanitizer).
@@ -171,6 +197,14 @@ final class EpisodeActions
             : [];
         $allowed = Gate::acknowledgeableKeys($id);
         $acknowledged = array_values(array_intersect($submitted, $allowed));
+
+        // Suggestions of the source check that were accepted.
+        $chosen = isset($_POST['uebernehmen']) && is_array($_POST['uebernehmen'])
+            ? array_map('sanitize_text_field', wp_unslash($_POST['uebernehmen']))
+            : [];
+        $corrected = SourceCheck::apply($script, SourceCheck::findings($episode), $chosen, \Sonoquill\Settings\Options::baseLanguage());
+        $script = $corrected['script'];
+        $acknowledged = array_values(array_unique(array_merge($acknowledged, $corrected['confirmed'])));
 
         EpisodeRepository::update($id, [
             'script_text'       => $script,
@@ -186,10 +220,25 @@ final class EpisodeActions
             $acknowledged === [] ? __('none', 'sonoquill') : implode(', ', $acknowledged)
         ));
 
+        if ($corrected['applied'] !== []) {
+            EpisodeRepository::log($id, 'freigabe', sprintf(
+                /* translators: %d: number of accepted corrections */
+                __('%d corrections from the source check accepted.', 'sonoquill'),
+                count($corrected['applied'])
+            ));
+        }
+
+        $newNumbers = array_filter(
+            (array) ($result['diff']['erfunden'] ?? []),
+            static fn ($f): bool => !in_array(DiffResult::INVENTED_PREFIX . ($f['key'] ?? ''), $acknowledged, true)
+        );
+
         self::notice(
             $result['blocking'] ? 'warning' : 'success',
             $result['blocking']
-                ? __('Saved. There are still open deviations.', 'sonoquill')
+                ? ($newNumbers !== []
+                    ? __('Saved. The text contains numbers that are not in the source. If you have checked them, tick them under "Numbers not in the source" and save again.', 'sonoquill')
+                    : __('Saved. There are still open deviations.', 'sonoquill'))
                 : __('Saved. The check is clean.', 'sonoquill')
         );
 
