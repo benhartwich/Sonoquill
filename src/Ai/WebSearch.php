@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Sonoquill\Ai;
 
+use Sonoquill\Settings\Options;
+
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception messages are plain text for the run log and e-mails; they are escaped where they are displayed.
 
 /**
@@ -43,6 +45,7 @@ final class WebSearch
         $queries = [];
         $searches = 0;
         $cents = 0.0;
+        $reminded = false;
 
         for ($round = 0; ; $round++) {
             $decoded = $client->send($payload, 600);
@@ -74,7 +77,19 @@ final class WebSearch
                 }
             }
 
-            if (($decoded['stop_reason'] ?? '') !== 'pause_turn') {
+            $stop = (string) ($decoded['stop_reason'] ?? '');
+            $content = (array) ($decoded['content'] ?? []);
+
+            // The search is only offered to the model. If it believes it knows
+            // the facts, it answers from memory; one explicit reminder follows.
+            if ($stop === 'end_turn' && $searches === 0 && !$reminded && $content !== []) {
+                $reminded = true;
+                $payload['messages'][] = ['role' => 'assistant', 'content' => $content];
+                $payload['messages'][] = ['role' => 'user', 'content' => self::reminder()];
+                continue;
+            }
+
+            if ($stop !== 'pause_turn') {
                 break;
             }
             if ($round >= self::MAX_CONTINUATIONS) {
@@ -82,7 +97,7 @@ final class WebSearch
             }
 
             // To continue, the answer so far goes back unchanged.
-            $payload['messages'][] = ['role' => 'assistant', 'content' => $decoded['content'] ?? []];
+            $payload['messages'][] = ['role' => 'assistant', 'content' => $content];
         }
 
         if ($searches === 0) {
@@ -99,6 +114,13 @@ final class WebSearch
         }
 
         return ['data' => $data, 'urls' => $urls, 'queries' => $queries, 'searches' => $searches, 'cents' => round($cents, 2)];
+    }
+
+    private static function reminder(): string
+    {
+        return Options::isGerman()
+            ? 'Du hast nicht im Web gesucht. Eine Antwort aus dem Gedächtnis genügt hier nicht. Benutze jetzt die Websuche für die wichtigsten Angaben und antworte danach noch einmal vollständig im verlangten Format.'
+            : 'You have not searched the web. An answer from memory is not enough here. Use the web search now for the most important statements, then answer again in full in the required format.';
     }
 
     /**

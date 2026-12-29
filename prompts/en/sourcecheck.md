@@ -23,8 +23,11 @@ How to proceed:
 1. First go through the whole script and compare every checkable statement
    with your own knowledge. Note each one that differs or that you consider
    doubtful, even if it is only a fifth off.
-2. Use your searches for these statements, the most conspicuous first. If
-   searches are left, check the statements that matter most to the topic.
+2. Always search the web, even if everything looks right to you. Your own
+   knowledge only decides the order; it does not replace a source. Look up the
+   differing and doubtful statements first, the most conspicuous one first. Use
+   the remaining searches for the statements that matter most to the topic,
+   with a separate search for each different matter.
 3. Prefer primary and specialist sources: research institutions, authorities,
    learned societies, papers, recognised reference works.
 

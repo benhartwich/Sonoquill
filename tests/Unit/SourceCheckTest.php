@@ -162,6 +162,50 @@ final class SourceCheckTest extends WpTestCase
         self::assertSame('assistant', $second['messages'][1]['role']);
     }
 
+    /** An answer from memory: right format, but no search. */
+    private static function fromMemory(): array
+    {
+        return ['response' => ['code' => 200], 'body' => (string) json_encode([
+            'model'       => 'claude-sonnet-5-6',
+            'stop_reason' => 'end_turn',
+            'content'     => [['type' => 'text', 'text' => '{"befunde":[]}']],
+            'usage'       => ['input_tokens' => 1000, 'output_tokens' => 100],
+        ])];
+    }
+
+    public function testAnAnswerFromMemoryIsSentBackOnce(): void
+    {
+        $id = $this->sirius();
+        $calls = 0;
+        Wp::$http = static function () use (&$calls): array {
+            return ++$calls === 1 ? self::fromMemory() : self::answer([self::finding()]);
+        };
+        SourceCheck::run($id);
+
+        self::assertSame(2, $calls);
+        $episode = EpisodeRepository::find($id);
+        self::assertSame('', SourceCheck::failure($episode));
+        self::assertCount(1, SourceCheck::findings($episode));
+        $second = json_decode((string) Wp::$requests[1][1]['body'], true);
+        self::assertSame(['user', 'assistant', 'user'], array_column($second['messages'], 'role'));
+        self::assertStringContainsString('nicht im Web gesucht', $second['messages'][2]['content']);
+    }
+
+    public function testWithoutAnySearchTheCheckCountsAsNotDone(): void
+    {
+        $id = $this->sirius();
+        $calls = 0;
+        Wp::$http = static function () use (&$calls): array {
+            $calls++;
+
+            return self::fromMemory();
+        };
+        SourceCheck::run($id);
+
+        self::assertSame(2, $calls, 'One reminder, not an endless loop.');
+        self::assertStringContainsString('did not search the web', SourceCheck::failure(EpisodeRepository::find($id)));
+    }
+
     public function testATruncatedAnswerIsNotTakenAsNoFindings(): void
     {
         $id = $this->sirius();
