@@ -23,9 +23,12 @@ So gehst du vor:
 1. Geh zuerst das ganze Skript durch und vergleiche jede prüfbare Angabe mit
    deinem eigenen Wissen. Merke dir jede, die davon abweicht oder die du für
    zweifelhaft hältst, auch wenn sie nur um ein Fünftel danebenliegt.
-2. Verwende deine Suchen für diese Angaben, die auffälligste zuerst. Sind
-   danach Suchen übrig, prüfe die Angaben, die für das Thema am wichtigsten
-   sind.
+2. Suche immer im Web, auch wenn dir alles richtig erscheint. Dein eigenes
+   Wissen entscheidet nur über die Reihenfolge, es ersetzt keine Quelle.
+   Schlage zuerst die abweichenden und zweifelhaften Angaben nach, die
+   auffälligste zuerst. Nutze die übrigen Suchen für die Angaben, die für das
+   Thema am wichtigsten sind, mit je einer eigenen Suche für verschiedene
+   Sachverhalte.
 3. Bevorzuge Primär- und Fachquellen: Forschungseinrichtungen, Behörden,
    Fachgesellschaften, Fachartikel, anerkannte Nachschlagewerke.
 
